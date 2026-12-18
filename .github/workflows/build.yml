@@ -4,6 +4,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   windows:
     runs-on: windows-latest
@@ -20,10 +23,20 @@ jobs:
           Copy-Item -Recurse "build/AIOVocal_artefacts/Release/VST3/AIO Vocal.vst3" "out/AIO Vocal.vst3"
           Copy-Item "build/AIOVocal_artefacts/Release/Standalone/AIO Vocal.exe" out/
           Copy-Item README.md out/
+          Compress-Archive -Path out/* -DestinationPath AIO-Vocal-Windows.zip
       - uses: actions/upload-artifact@v4
         with:
           name: AIO-Vocal-Windows-VST3
           path: out
+      - name: Publish release (direct download)
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: AIO Vocal (Windows VST3)
+          body: "Rozpakuj ZIP i skopiuj folder 'AIO Vocal.vst3' do C:\\Program Files\\Common Files\\VST3\\, potem w FL Studio: Options > Manage plugins > Find installed plugins."
+          files: AIO-Vocal-Windows.zip
+          make_latest: true
 
   macos:
     runs-on: macos-latest
