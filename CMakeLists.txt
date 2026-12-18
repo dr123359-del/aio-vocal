@@ -193,6 +193,32 @@ if(MSVC)
     target_compile_options(AIOShape PRIVATE /utf-8)
 endif()
 
+# ---- AIO Reference: aplikacja porównująca miks z referencją ----
+juce_add_gui_app(AIOReference
+    PRODUCT_NAME "AIO Reference"
+    COMPANY_NAME "AIO Audio"
+    BUNDLE_ID com.aioaudio.aioreference)
+
+target_sources(AIOReference PRIVATE
+    Source/Reference/RefApp.cpp
+    Source/Reference/RefComponent.cpp
+    Source/Reference/RefAnalysis.cpp)
+
+target_compile_definitions(AIOReference PRIVATE
+    JUCE_WEB_BROWSER=0
+    JUCE_USE_CURL=0
+    JUCE_USE_MP3AUDIOFORMAT=1
+    JUCE_APPLICATION_NAME_STRING="AIO Reference"
+    JUCE_APPLICATION_VERSION_STRING="1.0.0")
+
+target_link_libraries(AIOReference
+    PRIVATE AIOVocalData juce::juce_gui_basics juce::juce_audio_formats juce::juce_dsp
+    PUBLIC juce::juce_recommended_config_flags juce::juce_recommended_lto_flags juce::juce_recommended_warning_flags)
+
+if(MSVC)
+    target_compile_options(AIOReference PRIVATE /utf-8)
+endif()
+
 option(AIO_BUILD_TESTS "Buduj test offline" OFF)
 if(AIO_BUILD_TESTS)
     juce_add_console_app(AIOVocalTest PRODUCT_NAME "AIOVocalTest")
@@ -216,4 +242,8 @@ if(AIO_BUILD_TESTS)
     target_sources(AIOShapeTest PRIVATE tests/ShapeTest.cpp Source/Shape/ShapeProcessor.cpp Source/Shape/ShapeEditor.cpp)
     target_compile_definitions(AIOShapeTest PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0)
     target_link_libraries(AIOShapeTest PRIVATE AIOVocalData juce::juce_audio_utils juce::juce_dsp juce::juce_recommended_config_flags)
+    juce_add_console_app(AIORefTest PRODUCT_NAME "AIORefTest")
+    target_sources(AIORefTest PRIVATE tests/RefTest.cpp Source/Reference/RefComponent.cpp Source/Reference/RefAnalysis.cpp)
+    target_compile_definitions(AIORefTest PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_USE_MP3AUDIOFORMAT=1)
+    target_link_libraries(AIORefTest PRIVATE AIOVocalData juce::juce_gui_basics juce::juce_audio_formats juce::juce_dsp juce::juce_recommended_config_flags)
 endif()

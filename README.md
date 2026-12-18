@@ -125,6 +125,20 @@ Draw tempo-synced curves on four lanes. Each lane has its own on/off, Rate (1/16
 
 Download: https://github.com/dr123359-del/aio-vocal/releases/download/latest/AIO-Shape-Windows.zip
 
+## AIO Reference (app: your mix vs a reference track)
+
+![AIO Reference](docs/aio-reference.png)
+
+A stand-alone Windows app (no install, just run `AIO Reference.exe`). Drop a reference track on the left and your mix on the right (WAV, MP3, FLAC, OGG, AIFF). Two files dropped at once are loaded as reference + mix.
+
+- **Measures:** loudness (integrated LUFS, ITU-R BS.1770), loudest 3 s, true peak, punch (PLR), tempo, key, stereo width, length.
+- **Spectrum:** both tracks overlaid, level-matched, so you only see the tonal difference.
+- **Your mix vs reference:** six bands (Sub, Bass, Low-mid, Mid, Presence, Air) measured against the vocal range, with the difference in dB.
+- **What to change:** concrete advice, for example "Low-mid +2.3 dB: cut a bell around 400 Hz by about 1.8 dB", loudness and limiter, dynamics, mono low end, stereo width. **COPY** puts it on the clipboard.
+- **Match score:** 0–100% similarity to the reference.
+
+Download: https://github.com/dr123359-del/aio-vocal/releases/download/latest/AIO-Reference-Windows.zip
+
 ## Building
 ```
 cmake -B build

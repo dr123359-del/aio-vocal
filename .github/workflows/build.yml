@@ -15,7 +15,7 @@ jobs:
       - name: Configure
         run: cmake -B build -A x64
       - name: Build
-        run: cmake --build build --config Release --target AIOVocal_VST3 AIOVocal_Standalone AIOTune_VST3 AIOTune_Standalone AIOHarmony_VST3 AIOHarmony_Standalone AIOChop_VST3 AIOChop_Standalone AIOShape_VST3 AIOShape_Standalone
+        run: cmake --build build --config Release --target AIOVocal_VST3 AIOVocal_Standalone AIOTune_VST3 AIOTune_Standalone AIOHarmony_VST3 AIOHarmony_Standalone AIOChop_VST3 AIOChop_Standalone AIOShape_VST3 AIOShape_Standalone AIOReference
       - name: Package
         shell: pwsh
         run: |
@@ -44,6 +44,10 @@ jobs:
           Copy-Item "build/AIOShape_artefacts/Release/Standalone/AIO Shape.exe" shape/
           Copy-Item README.md shape/
           Compress-Archive -Path shape/* -DestinationPath AIO-Shape-Windows.zip
+          New-Item -ItemType Directory -Force reference | Out-Null
+          Copy-Item "build/AIOReference_artefacts/Release/AIO Reference.exe" reference/
+          Copy-Item README.md reference/
+          Compress-Archive -Path reference/* -DestinationPath AIO-Reference-Windows.zip
       - uses: actions/upload-artifact@v4
         with:
           name: AIO-Vocal-Windows-VST3
@@ -61,6 +65,7 @@ jobs:
             AIO-Harmony-Windows.zip
             AIO-Chop-Windows.zip
             AIO-Shape-Windows.zip
+            AIO-Reference-Windows.zip
           make_latest: true
 
   macos:
