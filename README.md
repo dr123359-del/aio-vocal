@@ -93,6 +93,22 @@ Instant backing vocals from your lead, using the same PSOLA engine (formants sta
 Use it on an insert (Lead at 100%) or on a send/duplicate track (Lead at 0%, harmonies only).
 Download: https://github.com/dr123359-del/aio-vocal/releases/download/latest/AIO-Harmony-Windows.zip
 
+## AIO Chop (vocal glitch)
+
+![AIO Chop](docs/aio-chop.png)
+
+Tempo-synced glitch effects for vocals, locked to FL Studio's tempo. Zero latency (it works on audio that has already played).
+
+- **Grid:** Rate (1/4, 1/8, 1/8 T, 1/16, 1/16 T, 1/32) and Repeat (slice size for stutters: 1x–16x per step).
+- **Effects:** Stutter, Octave stutter, Reverse (the previous step backwards), Tape Stop, Half Speed (octave down drag), Gate. Each knob sets how often that effect is picked.
+- **Chaos:** how many steps get an effect. **Pitch Ramp** makes stutters rise or fall. **Smooth** sets the click-free fades. **Mix** blends with the dry vocal.
+- **Pattern:** Random (new every bar) or Loop 1/2/4 bars (repeats, so the chorus glitches the same way every time). **NEW PATTERN** rolls a new one.
+- **Pattern view:** shows which effect lands on each step of the current bar.
+- **MIDI trigger:** C3 stutter, D3 octave, E3 reverse, F3 tape stop, G3 half speed, A3 gate. Program glitches on the piano roll exactly where you want them (set Chaos to 0).
+- **Presets:** Subtle stutter, Hyperpop glitch, Chaos (1/32), Tape stop ends, Reverse fx, Trap triplets, Robot gate, Digicore skip, Rising stutter.
+
+Download: https://github.com/dr123359-del/aio-vocal/releases/download/latest/AIO-Chop-Windows.zip
+
 ## Building
 ```
 cmake -B build
