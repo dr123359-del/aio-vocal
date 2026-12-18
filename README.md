@@ -60,6 +60,23 @@ Tips:
 - The plugin mixes and "masters" the vocal. Your full beat still benefits from a limiter on the master
   (e.g. Fruity Limiter, Maximus).
 
+## AIO Tune (separate auto-tune plugin)
+
+![AIO Tune](docs/aio-tune.png)
+
+The same PSOLA engine as in AIO Vocal, as a stand-alone pitch-correction plugin. Use it on ad-libs and doubles, before another chain, or while recording.
+
+- **Live pitch graph:** your voice (thin line) and the tuned result (bright line) over the notes of the key. The tonic is marked in rose.
+- **Key & Scale:** Major, Minor, Chromatic, Harmonic Minor, Minor/Major Pentatonic. **DETECT KEY** listens for 8 s of singing and sets them for you.
+- **LOW LATENCY (recording):** about 25 ms instead of 45 ms, for monitoring while you record. Voices below ~110 Hz pass through untouched in this mode.
+- **Correction:** Retune Speed (shown as the time to reach the note), Amount, Humanize, Flex-Tune.
+- **Voice:** Formant, Transpose (±12 st, formants kept), Vibrato, Vib Rate.
+- **MIDI:** send notes to the plugin and the vocal is tuned exactly to them.
+- **Presets:** Natural, Pop polish, Hard tune (trap), Rage robot, Digicore, Hyperpop chipmunk, Octave up (angel), Octave down (demon), Singer vibrato, Subtle (50% blend).
+
+Install it like AIO Vocal: copy the `AIO Tune.vst3` folder from `AIO-Tune-Windows.zip` to `C:\Program Files\Common Files\VST3\`.
+Download: https://github.com/dr123359-del/aio-vocal/releases/download/latest/AIO-Tune-Windows.zip
+
 ## Building
 ```
 cmake -B build

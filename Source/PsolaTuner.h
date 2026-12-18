@@ -23,15 +23,16 @@ public:
         float vibRate = 5.5f;    // Hz
         float formantSt = 0;     // przesunięcie formantów w półtonach
         float transposeSt = 0;   // transpozycja z zachowaniem formantów
-        int key = 0, scale = 1;  // scale: 0 major, 1 minor, 2 chromatic
+        int key = 0, scale = 1;  // scale: 0 major, 1 minor, 2 chromatic, 3 harmonic minor, 4 minor pent., 5 major pent.
         int midiNote = -1;       // >=0: śpiewaj dokładnie tę nutę (wejście MIDI)
         bool collectHistogram = false;
     };
 
-    void prepare (double sampleRate)
+    // latencySeconds: 0.045 = pełny zakres (od ~70 Hz); mniejsze = tryb nagrywania (niższe głosy omijane)
+    void prepare (double sampleRate, double latencySeconds = 0.045)
     {
         sr = sampleRate;
-        latency = (int) std::ceil (sr * 0.045);
+        latency = (int) std::ceil (sr * latencySeconds);
         int sz = 1;
         while (sz < latency * 4 + (int) (sr * 0.05)) sz <<= 1;
         size = sz;
@@ -40,7 +41,7 @@ public:
         win.assign ((size_t) size, 0.0f);
         monoBuf.assign ((size_t) size, 0.0f);
         yin.prepare (sr);
-        unvoicedPeriod = (float) sr * 0.008f;
+        unvoicedPeriod = juce::jmin ((float) sr * 0.008f, (float) latency / 2.8f);
         reset();
     }
 
@@ -58,11 +59,15 @@ public:
         lastNote = -1000;
         vibPhase = 0.0f;
         engineMix = 0.0f;
+        detectedMidi = -1.0f;
+        appliedShift = 0.0f;
         hist.fill (0.0f);
     }
 
     int getLatency() const noexcept { return latency; }
     std::array<float, 12>& histogram() noexcept { return hist; }
+    float getDetectedMidi() const noexcept { return detectedMidi; }   // -1 = brak tonu
+    float getAppliedShift() const noexcept { return appliedShift; }   // aktualne przesunięcie w półtonach
 
     // x: numCh próbek (we/wy). Wynik opóźniony o getLatency().
     void process (float* x, int numCh, const Settings& s)
@@ -76,7 +81,11 @@ public:
         // ---- detekcja + wybór nuty docelowej ----
         if (yin.push (mono))
         {
-            voiced = yin.isVoiced();
+            const float formantNow = std::pow (2.0f, juce::jlimit (-5.0f, 5.0f, s.formantSt) / 12.0f);
+            voiced = yin.isVoiced()
+                     // ziarna muszą zmieścić się w opóźnieniu - zbyt niskie dźwięki przechodzą bez zmian
+                     && (float) sr / yin.getFrequency() * (1.7f + 1.0f / formantNow) <= (float) latency;
+            detectedMidi = yin.isVoiced() ? 69.0f + 12.0f * std::log2 (yin.getFrequency() / 440.0f) : -1.0f;
             if (voiced)
             {
                 const float f = yin.getFrequency();
@@ -124,7 +133,8 @@ public:
         vibPhase += juce::MathConstants<float>::twoPi * s.vibRate / (float) sr;
         if (vibPhase > juce::MathConstants<float>::twoPi) vibPhase -= juce::MathConstants<float>::twoPi;
         const float vib = voiced ? s.vibDepth * 0.6f * std::sin (vibPhase) : 0.0f;
-        const float ratio = std::pow (2.0f, (corr + vib + s.transposeSt) / 12.0f);
+        appliedShift = corr + vib + s.transposeSt;
+        const float ratio = std::pow (2.0f, appliedShift / 12.0f);
         const float formantF = std::pow (2.0f, juce::jlimit (-5.0f, 5.0f, s.formantSt) / 12.0f);
 
         // ---- znaczniki okresów na wejściu ----
@@ -201,14 +211,15 @@ private:
 
     static int nearestInScale (float midi, int key, int scale)
     {
-        static constexpr int masks[3][12] = { { 1,0,1,0,1,1,0,1,0,1,0,1 }, { 1,0,1,1,0,1,0,1,1,0,1,0 }, { 1,1,1,1,1,1,1,1,1,1,1,1 } };
+        static constexpr int masks[6][12] = { { 1,0,1,0,1,1,0,1,0,1,0,1 }, { 1,0,1,1,0,1,0,1,1,0,1,0 }, { 1,1,1,1,1,1,1,1,1,1,1,1 },
+                                              { 1,0,1,1,0,1,0,1,1,0,0,1 }, { 1,0,0,1,0,1,0,1,0,0,1,0 }, { 1,0,1,0,1,0,0,1,0,1,0,0 } };
         const int base = (int) std::floor (midi);
         int best = base;
         float bestD = 100.0f;
-        for (int cand = base - 2; cand <= base + 3; ++cand)
+        for (int cand = base - 3; cand <= base + 4; ++cand)
         {
             const int pc = ((cand - key) % 12 + 12) % 12;
-            if (! masks[juce::jlimit (0, 2, scale)][pc]) continue;
+            if (! masks[juce::jlimit (0, 5, scale)][pc]) continue;
             const float d = std::abs ((float) cand - midi);
             if (d < bestD) { bestD = d; best = cand; }
         }
@@ -248,6 +259,7 @@ private:
     float period = 400.0f, unvoicedPeriod = 384.0f;
     bool voiced = false;
     float corr = 0.0f, target = 0.0f, vibPhase = 0.0f, engineMix = 0.0f;
+    float detectedMidi = -1.0f, appliedShift = 0.0f;
     int heldSamples = 0, lastNote = -1000;
     std::array<float, 12> hist {};
 };
