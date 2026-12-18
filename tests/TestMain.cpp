@@ -11,6 +11,42 @@ int main (int argc, char** argv)
     p.setPlayConfigDetails (2, 2, sr, bs);
     p.prepareToPlay (sr, bs);
 
+    if (argc > 1 && juce::String (argv[1]) == "tune")   // test Auto-Tune: fałszujący ton -> najbliższy dźwięk skali
+    {
+        auto set = [&] (const char* id, float v) { auto* q = p.apvts.getParameter (id); q->setValueNotifyingHost (q->convertTo0to1 (v)); };
+        for (auto* id : { "sat", "dist", "width", "lofi", "crush", "wobble", "noise", "dlyMix", "revMix", "presence", "air", "pitchMix", "ott", "glitch" }) set (id, 0.0f);
+        set ("compRatio", 1.0f); set ("hpf", 20.0f); set ("deessRange", 0.0f);
+        set ("tune", 1.0f); set ("tuneSpeed", 0.0f); set ("key", 0.0f); set ("scale", 0.0f);   // C-dur
+        for (double inF : { 452.0, 300.0, 210.0 })
+        {
+            p.prepareToPlay (sr, bs);
+            juce::AudioBuffer<float> b (2, bs); juce::MidiBuffer m; int64_t t = 0; std::vector<float> out;
+            const auto t0 = juce::Time::getMillisecondCounterHiRes();
+            for (int k = 0; k < 200; ++k)
+            {
+                for (int i = 0; i < bs; ++i, ++t)
+                {
+                    double v = 0; for (int h = 1; h <= 6; ++h) v += std::sin (2 * juce::MathConstants<double>::pi * inF * h * (double) t / sr) / h;
+                    b.setSample (0, i, (float) (0.15 * v)); b.setSample (1, i, (float) (0.15 * v));
+                }
+                p.processBlock (b, m);
+                if (k > 40) for (int i = 0; i < bs; ++i) out.push_back (b.getSample (0, i));
+            }
+            const auto ms = juce::Time::getMillisecondCounterHiRes() - t0;
+            double best = 0, bestF = 0; const int N = 65536;
+            for (double f = inF * 0.85; f < inF * 1.15; f += 0.25)
+            {
+                double re = 0, im = 0;
+                for (int i = 0; i < N; ++i) { const double ph = 2 * juce::MathConstants<double>::pi * f * i / sr; re += out[(size_t) i] * std::cos (ph); im += out[(size_t) i] * std::sin (ph); }
+                if (re * re + im * im > best) { best = re * re + im * im; bestF = f; }
+            }
+            const double midi = 69 + 12 * std::log2 (inF / 440.0);
+            std::cout << "tune: " << inF << " Hz (midi " << midi << ") -> " << bestF << " Hz (midi " << 69 + 12 * std::log2 (bestF / 440.0)
+                      << "), CPU: " << (ms / (200.0 * bs / sr * 1000.0) * 100.0) << "% rdzenia\n";
+        }
+        return 0;
+    }
+
     if (argc > 1 && juce::String (argv[1]) == "pitch")   // test pitch shiftera: 300 Hz -> ?
     {
         auto set = [&] (const char* id, float v) { auto* q = p.apvts.getParameter (id); q->setValueNotifyingHost (q->convertTo0to1 (v)); };

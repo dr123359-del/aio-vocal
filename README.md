@@ -8,11 +8,12 @@ The plugin listens to about 12 s of singing, analyzes the recording and **sets u
 | Input | gain staging | brings the average vocal level to about -20 dBFS |
 | Low Cut | 24 dB/oct filter | raised when rumble below 80 Hz is detected |
 | Gate | removes noise between phrases | only on when the background noise is less than 40 dB below the vocal |
+| Auto-Tune | pitch detection + correction to the nearest note of the key / scale, speed from smooth to hard robotic | key and scale detected from your vocal, amount and speed from the preset |
 | Corrective EQ | mud 300 Hz, box 800 Hz, harshness 3.5 kHz | only cuts bands that stick out above a reference vocal |
 | Compressor | evens out dynamics | ratio from the recording's dynamic range, threshold and makeup from the style |
 | De-esser | split-band, only reduces the top end on S/SH/CH | threshold and range from the sibilance level |
 | Tone | saturation, low 150 Hz, presence 5 kHz, air 12 kHz | adds brightness when the vocal is dull |
-| Character | distortion (up to fuzz / hard clip), stereo doubler, pitch shifter (±12 st with mix) | from the preset |
+| Character | distortion (up to fuzz / hard clip), stereo doubler, pitch shifter (±12 st with mix), OTT multiband compression, tempo-synced glitch / stutter | from the preset |
 | Lo-fi | telephone filter, bitcrusher (bits + sample rate), tape wobble, tape hiss and vinyl crackle | from the preset |
 | Space | delay synced to FL tempo and reverb | from the style |
 | Output | peak limiter | ceiling -1 dB |
@@ -24,13 +25,13 @@ vocal sound, not the artists' actual settings):
 
 | Preset | Sound |
 |---|---|
-| che (rage) | screamed rage, constant blown-out distortion, high-pitched layer, crushed lo-fi |
-| bleood (rage) | aggressive rage, heavy distortion, dry and in your face |
-| slayr (digicore) | melodic digicore, octave-up layer, distorted but airy |
-| matt proxy (experimental) | experimental jerk, screamed, very dirty, crushed and band-limited |
-| disoc8 (dark) | dark emo-rap, low octave layer, tape wobble, dusty lo-fi |
-| rebzyyx (hyperpop) | pitched-up hyperpop, bright, wide, glossy distortion |
-| Lucy Bedroque (cyborg) | ultra-processed "cyborg" vocal, octave-up layer, digital crush, rough |
+| che (rage) | screamed hard-tuned rage, constant blown-out distortion, pitched up, lo-fi |
+| bleood (rage) | layered, garbled, blown-out vocal inside a blurry rage mix |
+| slayr (digicore) | slick, heavy auto-tune drenched in reverb, clear syllables, light grit |
+| matt proxy (experimental) | fuzzy auto-tuned lead, tin-can band-limited, buzzing crackle, digitised |
+| disoc8 (suicidal love) | emotional hard-tuned melody washed in reverb and delay, light grit (a guess: no descriptions of this track's sound were found) |
+| rebzyyx (hyperpop) | nightcore-high hard-tuned voice, bitcrushed, stuttering, glossy OTT |
+| Lucy Bedroque (cyborg) | ultra-processed cyborg voice, robotic tune, octave-up layer, rough crush |
 
 Picking a preset sets the knobs right away. Clicking AUTO then fits the preset to your voice.
 The **A/B** button compares the result with the original. Every knob can still be adjusted by hand,
@@ -51,6 +52,7 @@ and the report explains what was detected and why each setting was chosen.
 3. Done. Fine-tune the knobs by ear if you like.
 
 Tips:
+- Check the Auto-Tune **Key** and **Scale** match your beat. AUTO guesses them from the vocal, but the beat's key is what counts.
 - Put AIO Vocal **first** on the vocal track. Pitch correction (Pitcher, NewTone, Auto-Tune) goes **before** it.
 - Analyze the dry vocal, without other effects.
 - The plugin mixes and "masters" the vocal. Your full beat still benefits from a limiter on the master

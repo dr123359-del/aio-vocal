@@ -7,61 +7,86 @@ namespace
     // ===== Charakter stylów / presetów =====
     struct Style
     {
-        float compDepth, ratioMul, attackMs, releaseMs, sat, presence, air;
-        float revMix, revSize, dlyMix; int dlyDiv; float dlyFb, deessAggr, hpfBase;
-        float dist, width, lofi;           // przester, dubler stereo, filtr lo-fi (telefon)
-        float pitch, pitchMix;             // pitch shift [półtony], ile przesuniętego głosu (0..1)
-        float crush, wobble, noise;        // bitcrusher, chwianie taśmy, szum/trzaski
-        const char* description;
+        float compDepth = 6, ratioMul = 1, attackMs = 10, releaseMs = 80, sat = 0, presence = 0, air = 0;
+        float revMix = 0, revSize = 0.4f, dlyMix = 0; int dlyDiv = 0; float dlyFb = 0.25f, deessAggr = 1, hpfBase = 90;
+        float dist = 0, width = 0, lofi = 0;     // przester, dubler stereo, filtr "telefon"
+        float pitch = 0, pitchMix = 0;           // pitch shift [półtony] i ile przesuniętego głosu
+        float crush = 0, wobble = 0, noise = 0;  // bitcrusher, chwianie taśmy, szum/trzaski
+        float tune = 0, tuneSpeed = 0;           // Auto-Tune: siła, szybkość (0 = twardy, robotyczny)
+        float ott = 0, glitch = 0;               // kompresja wielopasmowa OTT, stutter
+        const char* description = "";
     };
 
     // dlyDiv: 0 = 1/4, 1 = 1/8, 2 = 1/8 dotted, 3 = 1/16
     const Style styles[] = {
-        //  depth ratio  att    rel     sat    pres  air   rev    size   dly    div fb     deess hpf
-        //  dist   width  lofi   pitch  pMix   crush  wob    noise
-        {   7.0f, 1.25f, 5.0f,  60.0f,  0.25f, 1.0f, 1.0f, 0.06f, 0.35f, 0.07f, 1, 0.22f, 1.1f, 90.0f,
-            0.00f, 0.15f, 0.00f, 0.0f,  0.00f, 0.00f, 0.00f, 0.00f, "classic clean rap: vocal upfront, little reverb" },
-        {   6.0f, 1.00f, 10.0f, 80.0f,  0.15f, 1.0f, 2.0f, 0.13f, 0.60f, 0.09f, 0, 0.30f, 1.0f, 100.0f,
-            0.00f, 0.20f, 0.00f, 0.0f,  0.00f, 0.00f, 0.00f, 0.00f, "smooth, bright pop" },
-        {   5.0f, 0.90f, 15.0f, 110.0f, 0.20f, 0.0f, 1.5f, 0.18f, 0.75f, 0.11f, 2, 0.35f, 1.0f, 90.0f,
-            0.00f, 0.25f, 0.00f, 0.0f,  0.00f, 0.00f, 0.00f, 0.00f, "warm, soft, lots of space" },
-        {   8.0f, 1.35f, 3.0f,  50.0f,  0.45f, 2.0f, 0.0f, 0.10f, 0.50f, 0.06f, 0, 0.20f, 0.9f, 110.0f,
-            0.10f, 0.10f, 0.00f, 0.0f,  0.00f, 0.00f, 0.00f, 0.00f, "gritty, dense, in your face" },
-        {   6.0f, 1.10f, 4.0f,  70.0f,  0.30f, 1.5f, 1.0f, 0.08f, 0.45f, 0.10f, 3, 0.30f, 1.1f, 95.0f,
-            0.05f, 0.15f, 0.00f, 0.0f,  0.00f, 0.00f, 0.00f, 0.00f, "hard, dry, 1/16 delay" },
-        {   6.0f, 1.00f, 10.0f, 100.0f, 0.05f, 0.5f, 0.5f, 0.00f, 0.30f, 0.00f, 0, 0.00f, 1.0f, 80.0f,
-            0.00f, 0.00f, 0.00f, 0.0f,  0.00f, 0.00f, 0.00f, 0.00f, "natural voice, no effects" },
+        { .compDepth = 7, .ratioMul = 1.25f, .attackMs = 5, .releaseMs = 60, .sat = 0.25f, .presence = 1, .air = 1,
+          .revMix = 0.06f, .revSize = 0.35f, .dlyMix = 0.07f, .dlyDiv = 1, .dlyFb = 0.22f, .deessAggr = 1.1f, .hpfBase = 90,
+          .width = 0.15f, .description = "classic clean rap: vocal upfront, little reverb" },
+        { .compDepth = 6, .attackMs = 10, .releaseMs = 80, .sat = 0.15f, .presence = 1, .air = 2,
+          .revMix = 0.13f, .revSize = 0.6f, .dlyMix = 0.09f, .dlyDiv = 0, .dlyFb = 0.3f, .hpfBase = 100,
+          .width = 0.2f, .tune = 0.5f, .tuneSpeed = 0.5f, .description = "smooth, bright pop with gentle tuning" },
+        { .compDepth = 5, .ratioMul = 0.9f, .attackMs = 15, .releaseMs = 110, .sat = 0.2f, .air = 1.5f,
+          .revMix = 0.18f, .revSize = 0.75f, .dlyMix = 0.11f, .dlyDiv = 2, .dlyFb = 0.35f, .hpfBase = 90,
+          .width = 0.25f, .description = "warm, soft, lots of space" },
+        { .compDepth = 8, .ratioMul = 1.35f, .attackMs = 3, .releaseMs = 50, .sat = 0.45f, .presence = 2,
+          .revMix = 0.1f, .revSize = 0.5f, .dlyMix = 0.06f, .dlyFb = 0.2f, .deessAggr = 0.9f, .hpfBase = 110,
+          .dist = 0.1f, .width = 0.1f, .description = "gritty, dense, in your face" },
+        { .compDepth = 6, .ratioMul = 1.1f, .attackMs = 4, .releaseMs = 70, .sat = 0.3f, .presence = 1.5f, .air = 1,
+          .revMix = 0.08f, .revSize = 0.45f, .dlyMix = 0.1f, .dlyDiv = 3, .dlyFb = 0.3f, .deessAggr = 1.1f, .hpfBase = 95,
+          .dist = 0.05f, .width = 0.15f, .description = "hard, dry, 1/16 delay" },
+        { .compDepth = 6, .attackMs = 10, .releaseMs = 100, .sat = 0.05f, .presence = 0.5f, .air = 0.5f,
+          .revSize = 0.3f, .dlyFb = 0, .hpfBase = 80, .description = "natural voice, no effects" },
 
-        // ----- presety inspirowane artystami (interpretacja opisów brzmienia, nie ich oryginalne ustawienia) -----
-        // che: rage, głośny, wysoki, krzyczany autotune, ciągły przester wokalu, lo-fi
-        {  11.0f, 1.70f, 1.0f,  35.0f,  0.60f, 3.0f, 1.0f, 0.06f, 0.30f, 0.05f, 3, 0.20f, 1.3f, 140.0f,
-            0.85f, 0.25f, 0.30f, 2.0f,  0.35f, 0.25f, 0.00f, 0.00f,
-            "che: screamed rage, constant blown-out distortion, high-pitched layer, crushed lo-fi" },
-        // bleood: rage z Florydy - agresywny, przesterowany, suchy
-        {  11.0f, 1.70f, 1.0f,  30.0f,  0.60f, 3.5f, 1.5f, 0.04f, 0.30f, 0.05f, 3, 0.18f, 1.3f, 140.0f,
-            0.80f, 0.15f, 0.20f, 0.0f,  0.00f, 0.15f, 0.00f, 0.00f,
-            "bleood: aggressive rage, heavy distortion, dry and in your face" },
-        // slayr: digicore / rage "heart on sleeve" - melodyjny, podbity pitch, przestrzeń
-        {   8.0f, 1.30f, 3.0f,  60.0f,  0.40f, 2.5f, 4.0f, 0.16f, 0.65f, 0.12f, 1, 0.35f, 1.2f, 120.0f,
-            0.45f, 0.45f, 0.10f, 12.0f, 0.30f, 0.10f, 0.15f, 0.00f,
-            "slayr: digicore, melodic, octave-up layer, distorted but airy" },
-        // matt proxy: eksperymentalny hip-hop, krzyk/śpiew/rap, przesterowane jerk bity, brud, głośno
-        {  10.0f, 1.60f, 1.0f,  40.0f,  0.70f, 2.0f, 0.0f, 0.07f, 0.40f, 0.06f, 3, 0.20f, 1.2f, 150.0f,
-            0.90f, 0.20f, 0.45f, 0.0f,  0.00f, 0.40f, 0.20f, 0.30f,
-            "matt proxy: experimental jerk, screamed, very dirty, crushed and band-limited" },
-        // disoc8: UK underground, ciemny emo-rap (mało informacji - interpretacja)
-        {   8.0f, 1.20f, 4.0f,  80.0f,  0.40f, 1.0f, 1.0f, 0.22f, 0.80f, 0.15f, 2, 0.40f, 1.0f, 120.0f,
-            0.40f, 0.35f, 0.35f, -12.0f, 0.25f, 0.20f, 0.45f, 0.35f,
-            "disoc8: dark emo-rap, low octave layer, tape wobble, dusty lo-fi" },
-        // rebzyyx: hyperpop / emo / eurodance / scenecore - podbity głos, jasno, szeroko
-        {   9.0f, 1.40f, 2.0f,  45.0f,  0.40f, 3.5f, 4.5f, 0.12f, 0.55f, 0.12f, 3, 0.35f, 1.3f, 140.0f,
-            0.35f, 0.50f, 0.15f, 4.0f,  1.00f, 0.15f, 0.00f, 0.00f,
-            "rebzyyx: pitched-up hyperpop, bright, wide, glossy distortion" },
-        // Lucy Bedroque: "ultraprocessed cyborg", autotune + pitch shifting + krzyk, digicore/rage
-        {   9.0f, 1.40f, 2.0f,  50.0f,  0.50f, 2.5f, 3.0f, 0.14f, 0.60f, 0.10f, 1, 0.30f, 1.2f, 130.0f,
-            0.65f, 0.50f, 0.25f, 12.0f, 0.45f, 0.45f, 0.10f, 0.00f,
-            "Lucy Bedroque: ultra-processed cyborg vocal, octave-up layer, digital crush, rough" },
+        // ----- presety inspirowane artystami: interpretacja opisów brzmienia z recenzji, nie ich oryginalne ustawienia -----
+        // che - "platonic ideal of rage", ciągły przester, krzyczany autotune, wysoki głos, lo-fi
+        { .compDepth = 11, .ratioMul = 1.7f, .attackMs = 1, .releaseMs = 35, .sat = 0.6f, .presence = 3, .air = 1,
+          .revMix = 0.05f, .revSize = 0.3f, .dlyMix = 0.05f, .dlyDiv = 3, .dlyFb = 0.2f, .deessAggr = 1.3f, .hpfBase = 150,
+          .dist = 0.92f, .width = 0.25f, .lofi = 0.25f, .pitch = 2, .pitchMix = 0.5f, .crush = 0.2f,
+          .tune = 1, .tuneSpeed = 0, .ott = 0.35f,
+          .description = "che: screamed hard-tuned rage, constant blown-out distortion, pitched up, lo-fi" },
+        // bleood - "layered, blown-out vocals", "garbled vocals as a texture", rozmyty miks
+        { .compDepth = 11, .ratioMul = 1.7f, .attackMs = 1, .releaseMs = 30, .sat = 0.6f, .presence = 2, .air = 0.5f,
+          .revMix = 0.12f, .revSize = 0.5f, .dlyMix = 0.06f, .dlyDiv = 3, .dlyFb = 0.25f, .deessAggr = 1.3f, .hpfBase = 150,
+          .dist = 0.97f, .width = 0.5f, .lofi = 0.35f, .crush = 0.25f, .noise = 0.1f,
+          .tune = 1, .tuneSpeed = 0.05f, .ott = 0.45f,
+          .description = "bleood: layered, garbled, blown-out vocal sitting inside a blurry rage mix" },
+        // slayr - "99% autotune", gładki autotune, autotune + pogłos jako znak rozpoznawczy, "Travis Scott"
+        { .compDepth = 8, .ratioMul = 1.3f, .attackMs = 3, .releaseMs = 60, .sat = 0.35f, .presence = 2.5f, .air = 3.5f,
+          .revMix = 0.24f, .revSize = 0.72f, .dlyMix = 0.13f, .dlyDiv = 1, .dlyFb = 0.35f, .deessAggr = 1.2f, .hpfBase = 120,
+          .dist = 0.25f, .width = 0.35f, .tune = 1, .tuneSpeed = 0.06f, .ott = 0.3f,
+          .description = "slayr: slick, heavy auto-tune drenched in reverb, clear syllables, light grit" },
+        // matt proxy - "fuzzy autotuned vocal leads", "bottom of a tin can", "buzzing, crackling", "digitised vocals"
+        { .compDepth = 10, .ratioMul = 1.5f, .attackMs = 2, .releaseMs = 45, .sat = 0.7f, .presence = 1.5f,
+          .revMix = 0.08f, .revSize = 0.4f, .dlyMix = 0.05f, .dlyDiv = 3, .dlyFb = 0.2f, .deessAggr = 1.1f, .hpfBase = 160,
+          .dist = 0.85f, .width = 0.2f, .lofi = 0.65f, .crush = 0.4f, .wobble = 0.1f, .noise = 0.35f,
+          .tune = 0.9f, .tuneSpeed = 0.08f, .ott = 0.3f,
+          .description = "matt proxy: fuzzy auto-tuned lead, tin-can band-limited, buzzing crackle, digitised" },
+        // disoc8 - "suicidal love" (2024): brak opisów brzmienia w sieci - zgadywanie: melodyjny emo-rap
+        { .compDepth = 8, .ratioMul = 1.2f, .attackMs = 4, .releaseMs = 80, .sat = 0.4f, .presence = 1.5f, .air = 2.5f,
+          .revMix = 0.22f, .revSize = 0.78f, .dlyMix = 0.15f, .dlyDiv = 2, .dlyFb = 0.38f, .deessAggr = 1.1f, .hpfBase = 120,
+          .dist = 0.35f, .width = 0.4f, .lofi = 0.15f, .crush = 0.1f, .wobble = 0.15f, .noise = 0.1f,
+          .tune = 1, .tuneSpeed = 0.04f, .ott = 0.3f,
+          .description = "disoc8 (suicidal love): emotional hard-tuned melody, washed in reverb + delay, light grit" },
+        // rebzyyx - "saturated in autotune, bitcrushed, stutter effects", wysoki, kruchy głos, wywodzi się z nightcore
+        { .compDepth = 9, .ratioMul = 1.4f, .attackMs = 2, .releaseMs = 45, .sat = 0.4f, .presence = 3.5f, .air = 4.5f,
+          .revMix = 0.12f, .revSize = 0.55f, .dlyMix = 0.1f, .dlyDiv = 3, .dlyFb = 0.3f, .deessAggr = 1.3f, .hpfBase = 150,
+          .dist = 0.3f, .width = 0.5f, .lofi = 0.1f, .pitch = 4, .pitchMix = 1, .crush = 0.45f,
+          .tune = 1, .tuneSpeed = 0, .ott = 0.55f, .glitch = 0.35f,
+          .description = "rebzyyx: nightcore-high hard-tuned voice, bitcrushed, stuttering, glossy OTT" },
+        // Lucy Bedroque - "ultraprocessed cyborg", autotune + pitch shifting + krzyk, ostrzej na "c"
+        { .compDepth = 9, .ratioMul = 1.4f, .attackMs = 2, .releaseMs = 50, .sat = 0.5f, .presence = 2.5f, .air = 3,
+          .revMix = 0.1f, .revSize = 0.55f, .dlyMix = 0.08f, .dlyDiv = 1, .dlyFb = 0.3f, .deessAggr = 1.2f, .hpfBase = 140,
+          .dist = 0.7f, .width = 0.45f, .lofi = 0.2f, .pitch = 12, .pitchMix = 0.4f, .crush = 0.35f,
+          .tune = 1, .tuneSpeed = 0, .ott = 0.5f, .glitch = 0.1f,
+          .description = "Lucy Bedroque: ultra-processed cyborg voice, robotic tune, octave-up layer, rough crush" },
     };
+
+    // profile tonacji Krumhansla-Kesslera (do wykrywania tonacji z wokalu)
+    constexpr float majorProfile[] = { 6.35f, 2.23f, 3.48f, 2.33f, 4.38f, 4.09f, 2.52f, 5.19f, 2.39f, 3.66f, 2.29f, 2.88f };
+    constexpr float minorProfile[] = { 6.33f, 2.68f, 3.52f, 5.38f, 2.60f, 3.53f, 2.54f, 4.75f, 3.98f, 2.69f, 3.34f, 3.17f };
+    const juce::StringArray keyNames { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
+    const juce::StringArray scaleNames { "Major", "Minor", "Chromatic" };
+    constexpr int scaleMasks[3][12] = { { 1,0,1,0,1,1,0,1,0,1,0,1 }, { 1,0,1,1,0,1,0,1,1,0,1,0 }, { 1,1,1,1,1,1,1,1,1,1,1,1 } };
 
     // Docelowe proporcje pasm dla "gotowego" wokalu (dB względem całości):
     //                         Rumble  Low   Mud   Boxy  Mid   Harsh  Sib    Air
@@ -76,7 +101,7 @@ namespace
 
 const juce::StringArray AIOVocalProcessor::styleNames { "Rap / Trap", "Pop", "R&B / Soul", "Rock", "Drill", "Speech / Podcast",
                                                         "che (rage)", "bleood (rage)", "slayr (digicore)", "matt proxy (experimental)",
-                                                        "disoc8 (dark)", "rebzyyx (hyperpop)", "Lucy Bedroque (cyborg)" };
+                                                        "disoc8 (suicidal love)", "rebzyyx (hyperpop)", "Lucy Bedroque (cyborg)" };
 
 juce::AudioProcessorValueTreeState::ParameterLayout AIOVocalProcessor::createLayout()
 {
@@ -123,6 +148,12 @@ juce::AudioProcessorValueTreeState::ParameterLayout AIOVocalProcessor::createLay
     fl ("pitch", "Pitch", -12.f, 12.f, 0.f, 0.1f, 0.f, "st");
     fl ("pitchMix", "Pitch Mix", 0.f, 1.f, 0.f, 0.01f);
     fl ("crush", "Crush", 0.f, 1.f, 0.f, 0.01f);
+    fl ("tune", "Auto-Tune Amount", 0.f, 1.f, 0.f, 0.01f);
+    fl ("tuneSpeed", "Auto-Tune Speed", 0.f, 1.f, 0.f, 0.01f);
+    p.push_back (std::make_unique<AudioParameterChoice> (ParameterID { "key", 1 }, "Key", keyNames, 0));
+    p.push_back (std::make_unique<AudioParameterChoice> (ParameterID { "scale", 1 }, "Scale", scaleNames, 1));
+    fl ("ott", "OTT", 0.f, 1.f, 0.f, 0.01f);
+    fl ("glitch", "Glitch", 0.f, 1.f, 0.f, 0.01f);
     fl ("wobble", "Wobble", 0.f, 1.f, 0.f, 0.01f);
     fl ("noise", "Noise", 0.f, 1.f, 0.f, 0.01f);
 
@@ -190,11 +221,20 @@ void AIOVocalProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 
     for (auto* s : { &inGain, &outGain, &makeup, &satDrive, &dlyMix, &revMix, &distAmt, &widthAmt, &wetAmt, &pitchMixAmt, &wobbleAmt })
         s->reset (sr, 0.05);
-    psWindow = (float) sr * 0.045f;
-    psLine.setSize (2, (int) (psWindow * 2.0f) + 8);
-    psLine.clear();
-    psWrite = 0;
-    psPhase = 0.0f;
+    creativeShifter.prepare (sr, 45.0f);
+    tuneShifter.prepare (sr, 28.0f);
+    yin.prepare (sr);
+    tuneCorr = tuneTarget = 0.0f;
+    tuneMix.reset (sr, 0.03);
+    for (auto* f : { &ottSplit1, &ottSplit2 }) { f->prepare (spec); f->reset(); }
+    ottSplit1.setCutoffFrequency (200.0f);
+    ottSplit2.setCutoffFrequency (juce::jmin (3000.0f, (float) sr * 0.4f));
+    for (auto& e : ottEnv) e = 0.0f;
+    ottAtt = 1.0f - std::exp (-1.0f / (0.004f * (float) sr));
+    ottRel = 1.0f - std::exp (-1.0f / (0.09f * (float) sr));
+    glitchBuf.setSize (2, (int) (sr * 1.0) + 8);
+    glitchBuf.clear();
+    glitchPos = 0; glitchStepLen = (int) (sr * 0.125); glitchActive = false; glitchLoop = 1;
     wbLine.setSize (2, (int) (sr * 0.02) + 8);
     wbLine.clear();
     wbWrite = 0;
@@ -368,6 +408,62 @@ void AIOVocalProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mi
     // 1-3: Low cut, bramka, EQ korekcyjny
     processFilters ({ &hpf1, &hpf2 });
     if (param ("gate") > -89.0f) gate.process (ctx);
+    // 3b: AUTO-TUNE - detekcja YIN + korekcja do najbliższego dźwięku skali
+    {
+        const float amount = param ("tune");
+        const float speed = param ("tuneSpeed");
+        const int key = (int) param ("key");
+        const int scale = juce::jlimit (0, 2, (int) param ("scale"));
+        const float tauMs = 0.5f + speed * speed * 250.0f;                 // 0 = twardy, robotyczny
+        const float coef = std::exp (-1.0f / (tauMs * 0.001f * (float) sr));
+        tuneMix.setTargetValue (amount > 0.001f ? 1.0f : 0.0f);
+        const bool collect = learning.load();
+
+        for (int i = 0; i < n; ++i)
+        {
+            float mono = 0.0f;
+            for (int c = 0; c < numCh; ++c) mono += buffer.getSample (c, i);
+            mono /= (float) numCh;
+
+            if (yin.push (mono))
+            {
+                if (yin.isVoiced())
+                {
+                    const float midi = 69.0f + 12.0f * std::log2 (yin.getFrequency() / 440.0f);
+                    // najbliższy dźwięk w skali
+                    const int base = (int) std::floor (midi);
+                    float bestNote = (float) base, bestDist = 100.0f;
+                    for (int cand = base - 2; cand <= base + 3; ++cand)
+                    {
+                        const int pc = ((cand - key) % 12 + 12) % 12;
+                        if (! scaleMasks[scale][pc]) continue;
+                        const float d = std::abs ((float) cand - midi);
+                        if (d < bestDist) { bestDist = d; bestNote = (float) cand; }
+                    }
+                    tuneTarget = juce::jlimit (-3.0f, 3.0f, (bestNote - midi) * amount);
+                    if (collect)
+                    {
+                        const int pc = ((int) std::round (midi) % 12 + 12) % 12;
+                        pitchClassHist[(size_t) pc] += juce::Decibels::decibelsToGain (yin.getLevelDb() * 0.5f);
+                    }
+                }
+                else
+                    tuneTarget = 0.0f;
+            }
+
+            tuneCorr = coef * tuneCorr + (1.0f - coef) * tuneTarget;
+            const float ratio = std::pow (2.0f, tuneCorr / 12.0f);
+            const float m = tuneMix.getNextValue();
+            for (int c = 0; c < numCh; ++c)
+            {
+                const float x = buffer.getSample (c, i);
+                const float wet = tuneShifter.process (c, x);
+                if (m > 0.0005f) buffer.setSample (c, i, x + m * (wet - x));
+            }
+            tuneShifter.advance (ratio);
+        }
+    }
+
     processFilters ({ &mudEq, &boxEq, &harshEq });
 
     // 4: kompresor
@@ -404,39 +500,19 @@ void AIOVocalProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mi
         meterDeess = maxGr;
     }
 
-    // 5b: pitch shifter (dwie głowice odczytu z przenikaniem) - warstwa oktawy / podbity głos
+    // 5b: pitch shifter (kreatywny: warstwa oktawy / podbity głos)
     {
-        const float semi = param ("pitch");
-        const float ratio = std::pow (2.0f, semi / 12.0f);
-        const float inc = (1.0f - ratio) / psWindow;
-        const int len = psLine.getNumSamples();
+        const float ratio = std::pow (2.0f, param ("pitch") / 12.0f);
         for (int i = 0; i < n; ++i)
         {
             const float mix = pitchMixAmt.getNextValue();
-            psPhase += inc;
-            psPhase -= std::floor (psPhase);
             for (int c = 0; c < numCh; ++c)
             {
-                auto* dl = psLine.getWritePointer (c);
                 const float x = buffer.getSample (c, i);
-                dl[psWrite] = x;
-                if (mix < 0.0005f) continue;
-                float wet = 0.0f;
-                for (int h = 0; h < 2; ++h)
-                {
-                    float p = psPhase + 0.5f * (float) h;
-                    p -= std::floor (p);
-                    float rp = (float) psWrite - (1.0f + p * psWindow);
-                    if (rp < 0.0f) rp += (float) len;
-                    const int i0 = (int) rp, i1 = (i0 + 1) % len;
-                    const float fr = rp - (float) i0;
-                    const float s0 = dl[i0] + fr * (dl[i1] - dl[i0]);
-                    const float w = std::sin (juce::MathConstants<float>::pi * p);
-                    wet += s0 * w * w;
-                }
-                buffer.setSample (c, i, x + mix * (wet - x));
+                const float wet = creativeShifter.process (c, x);
+                if (mix > 0.0005f) buffer.setSample (c, i, x + mix * (wet - x));
             }
-            if (++psWrite >= len) psWrite = 0;
+            creativeShifter.advance (ratio);
         }
     }
 
@@ -474,6 +550,40 @@ void AIOVocalProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mi
 
     // 7: EQ barwy
     processFilters ({ &lowShelf, &presEq, &airShelf });
+
+    // 7a: OTT - agresywna kompresja 3-pasmowa w górę i w dół (hyperpop / digicore)
+    if (const float depth = param ("ott"); depth > 0.005f)
+    {
+        constexpr float downThr = -24.0f, upThr = -40.0f;
+        for (int i = 0; i < n; ++i)
+        {
+            float bands[3][2] {};
+            float peak[3] {};
+            for (int c = 0; c < numCh; ++c)
+            {
+                float lo, rest, mid, hi;
+                ottSplit1.processSample (c, buffer.getSample (c, i), lo, rest);
+                ottSplit2.processSample (c, rest, mid, hi);
+                bands[0][c] = lo; bands[1][c] = mid; bands[2][c] = hi;
+                peak[0] = juce::jmax (peak[0], std::abs (lo));
+                peak[1] = juce::jmax (peak[1], std::abs (mid));
+                peak[2] = juce::jmax (peak[2], std::abs (hi));
+            }
+            float g[3];
+            for (int b = 0; b < 3; ++b)
+            {
+                auto& env = ottEnv[(size_t) b];
+                env += (peak[b] > env ? ottAtt : ottRel) * (peak[b] - env);
+                const float lvl = juce::Decibels::gainToDecibels (env, -100.0f);
+                float gainDb = 0.0f;
+                if (lvl > downThr) gainDb = -(lvl - downThr) * (1.0f - 1.0f / 6.0f);              // w dół 6:1
+                else if (lvl < upThr && lvl > -75.0f) gainDb = juce::jmin (14.0f, (upThr - lvl) * 0.6f); // w górę
+                g[b] = juce::Decibels::decibelsToGain (gainDb * depth + 3.0f * depth);  // + makeup jak w OTT
+            }
+            for (int c = 0; c < numCh; ++c)
+                buffer.setSample (c, i, bands[0][c] * g[0] + bands[1][c] * g[1] + bands[2][c] * g[2]);
+        }
+    }
 
     // 7b: lo-fi / telefon
     if (param ("lofi") > 0.005f) processFilters ({ &lofiHp, &lofiLp });
@@ -539,6 +649,50 @@ void AIOVocalProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mi
             crackleEnv *= 0.55f;
             for (int c = 0; c < numCh; ++c)
                 buffer.getWritePointer (c)[i] += hiss * (rng.nextFloat() * 2.0f - 1.0f) + cr;
+        }
+    }
+
+    // 7b5: GLITCH - stutter zsynchronizowany z tempem (losowe kroki 1/16 zapętlone)
+    if (const float gl = param ("glitch"); gl > 0.005f)
+    {
+        double bpm = 120.0, ppq = -1.0;
+        bool playing = false;
+        if (auto* ph = getPlayHead())
+            if (auto pos = ph->getPosition())
+            {
+                if (auto b = pos->getBpm()) bpm = juce::jlimit (40.0, 300.0, *b);
+                if (auto q = pos->getPpqPosition()) ppq = *q;
+                playing = pos->getIsPlaying();
+            }
+        glitchStepLen = juce::jlimit (64, glitchBuf.getNumSamples() - 1, (int) (60.0 / bpm * 0.25 * sr));
+        if (playing && ppq >= 0.0)
+            glitchPos = (int) ((ppq * 4.0 - std::floor (ppq * 4.0)) * glitchStepLen);   // wyrównanie do siatki FL
+
+        for (int i = 0; i < n; ++i)
+        {
+            if (glitchPos >= glitchStepLen) glitchPos = 0;
+            if (glitchPos == 0)
+            {
+                glitchActive = rng.nextFloat() < gl * 0.45f;
+                const int div = rng.nextFloat() < 0.5f ? 4 : (rng.nextFloat() < 0.5f ? 2 : 8);
+                glitchLoop = juce::jmax (32, glitchStepLen / div);
+            }
+            const int fade = juce::jmin (96, glitchLoop / 4);
+            for (int c = 0; c < numCh; ++c)
+            {
+                const float x = buffer.getSample (c, i);
+                auto* gb = glitchBuf.getWritePointer (c);
+                if (glitchPos < glitchLoop) gb[glitchPos] = x;   // nagrywaj początek kroku
+                if (glitchActive && glitchPos >= glitchLoop)
+                {
+                    const int lp = (glitchPos - glitchLoop) % glitchLoop;
+                    float y = gb[lp];
+                    if (lp < fade) y *= (float) lp / (float) fade;                      // bez trzasków
+                    else if (lp > glitchLoop - fade) y *= (float) (glitchLoop - lp) / (float) fade;
+                    buffer.setSample (c, i, y);
+                }
+            }
+            ++glitchPos;
         }
     }
 
@@ -662,6 +816,7 @@ void AIOVocalProcessor::startLearning()
         const juce::SpinLock::ScopedLockType sl (analyzerLock);
         analyzer.reset();
     }
+    pitchClassHist.fill (0.0f);
     learning = true;
     report = "Listening... play your vocal. I will stop by myself after about " + juce::String ((int) learnTargetSeconds) + " s of singing.";
 }
@@ -680,6 +835,33 @@ void AIOVocalProcessor::finishLearning()
         return;
     }
     lastAnalysis = r;
+
+    // tonacja z histogramu wysokości dźwięków wokalu
+    detectedKey = -1;
+    float total = 0.0f;
+    for (auto v : pitchClassHist) total += v;
+    if (total > 0.0f)
+    {
+        float best = -1e9f;
+        for (int k = 0; k < 12; ++k)
+            for (int mode = 0; mode < 2; ++mode)
+            {
+                const float* prof = mode == 0 ? majorProfile : minorProfile;
+                float mh = 0, mp = 0;
+                for (int i = 0; i < 12; ++i) { mh += pitchClassHist[(size_t) i]; mp += prof[i]; }
+                mh /= 12.0f; mp /= 12.0f;
+                float num = 0, dh = 0, dp = 0;
+                for (int i = 0; i < 12; ++i)
+                {
+                    const float h = pitchClassHist[(size_t) ((i + k) % 12)] - mh, q = prof[i] - mp;
+                    num += h * q; dh += h * h; dp += q * q;
+                }
+                const float corr = num / std::sqrt (dh * dp + 1e-12f);
+                if (corr > best) { best = corr; detectedKey = k; detectedMode = mode; }
+            }
+        setParam ("key", (float) detectedKey);
+        setParam ("scale", (float) detectedMode);
+    }
     applyAnalysis();
 }
 
@@ -796,6 +978,7 @@ void AIOVocalProcessor::applyAnalysis()
     lines.add ("- Space: delay " + divNames[st.dlyDiv] + " " + juce::String ((int) (st.dlyMix * 100)) + "%, reverb "
                + juce::String ((int) (st.revMix * 100)) + "% (synced to FL tempo)");
 
+    auto pc = [] (float v) { return juce::String (juce::roundToInt (v * 100.0f)) + "%"; };
     setParam ("dist", st.dist);
     setParam ("width", st.width);
     setParam ("lofi", st.lofi);
@@ -804,7 +987,18 @@ void AIOVocalProcessor::applyAnalysis()
     setParam ("crush", st.crush);
     setParam ("wobble", st.wobble);
     setParam ("noise", st.noise);
-    auto pc = [] (float v) { return juce::String (juce::roundToInt (v * 100.0f)) + "%"; };
+    setParam ("tune", st.tune);
+    setParam ("tuneSpeed", st.tuneSpeed);
+    setParam ("ott", st.ott);
+    setParam ("glitch", st.glitch);
+    if (st.tune > 0.0f)
+        lines.add ("- Auto-Tune: " + pc (st.tune) + ", speed " + (st.tuneSpeed < 0.02f ? juce::String ("hard / robotic")
+                                                                    : pc (st.tuneSpeed))
+                   + ", key " + keyNames[(int) param ("key")] + " " + scaleNames[(int) param ("scale")]
+                   + (detectedKey >= 0 && fromAnalysis ? " (detected from your vocal - check it matches the beat!)"
+                                                       : " (set the key of your beat!)"));
+    if (st.ott > 0.0f || st.glitch > 0.0f)
+        lines.add ("- OTT " + pc (st.ott) + ", glitch/stutter " + pc (st.glitch));
     if (st.dist > 0.0f || st.width > 0.0f || st.pitchMix > 0.0f)
         lines.add ("- Character: distortion " + pc (st.dist) + ", width " + pc (st.width)
                    + (st.pitchMix > 0.0f ? ", pitch " + juce::String (st.pitch > 0 ? "+" : "") + juce::String ((int) st.pitch)

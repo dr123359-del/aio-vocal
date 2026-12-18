@@ -126,7 +126,8 @@ AIOVocalEditor::Knob* AIOVocalEditor::addKnob (const juce::String& id, const juc
 
     // wyświetlanie wartości z jednostką
     const bool isPercent = id == "sat" || id == "dlyMix" || id == "dlyFb" || id == "revMix" || id == "revSize" || id == "dist" || id == "width" || id == "lofi"
-                           || id == "pitchMix" || id == "crush" || id == "wobble" || id == "noise";
+                           || id == "pitchMix" || id == "crush" || id == "wobble" || id == "noise"
+                           || id == "tune" || id == "tuneSpeed" || id == "ott" || id == "glitch";
     const juce::String unit = proc.apvts.getParameter (id)->getLabel();
     k->slider.textFromValueFunction = [isPercent, unit] (double v) -> juce::String
     {
@@ -162,12 +163,29 @@ AIOVocalEditor::AIOVocalEditor (AIOVocalProcessor& p) : AudioProcessorEditor (&p
     sections.push_back ({ "Tone",       { addKnob ("sat", "Saturation"), addKnob ("lowShelf", "Low 150"),
                                                addKnob ("presence", "Presence"), addKnob ("air", "Air") }, {} });
     sections.push_back ({ "Character",   { addKnob ("dist", "Distortion"), addKnob ("width", "Width"),
-                                           addKnob ("pitch", "Pitch"), addKnob ("pitchMix", "Pitch Mix") }, {} });
+                                           addKnob ("pitch", "Pitch"), addKnob ("pitchMix", "Pitch Mix"),
+                                           addKnob ("ott", "OTT"), addKnob ("glitch", "Glitch") }, {} });
     sections.push_back ({ "Lo-fi",       { addKnob ("lofi", "Filter"), addKnob ("crush", "Crush"),
                                            addKnob ("wobble", "Wobble"), addKnob ("noise", "Noise") }, {} });
     sections.push_back ({ "Space",  { addKnob ("dlyMix", "Delay"), addKnob ("dlyFb", "Feedback"),
                                                addKnob ("revMix", "Reverb"), addKnob ("revSize", "Size") }, {} });
     sections.push_back ({ "Output",     { addKnob ("ceiling", "Limiter"), addKnob ("outGain", "Gain") }, {} });
+    sections.push_back ({ "Auto-Tune",   { addKnob ("tune", "Amount"), addKnob ("tuneSpeed", "Speed") }, {}, 1.6f });
+
+    keyBox.addItemList ({ "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" }, 1);
+    scaleBox.addItemList ({ "Major", "Minor", "Chromatic" }, 1);
+    for (auto* b : { &keyBox, &scaleBox }) addAndMakeVisible (b);
+    keyAtt = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment> (proc.apvts, "key", keyBox);
+    scaleAtt = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment> (proc.apvts, "scale", scaleBox);
+    for (auto* l : { &keyLabel, &scaleLabel })
+    {
+        l->setFont (serif (13.0f));
+        l->setColour (juce::Label::textColourId, dim);
+        l->setJustificationType (juce::Justification::centredLeft);
+        addAndMakeVisible (l);
+    }
+    keyLabel.setText ("Key", juce::dontSendNotification);
+    scaleLabel.setText ("Scale", juce::dontSendNotification);
 
     autoButton.setButtonText ("AUTO");
     autoButton.setClickingTogglesState (false);
@@ -208,7 +226,7 @@ AIOVocalEditor::AIOVocalEditor (AIOVocalProcessor& p) : AudioProcessorEditor (&p
     addAndMakeVisible (progress);
     progress.setVisible (false);
 
-    setSize (1280, 680);
+    setSize (1400, 720);
     startTimerHz (30);
 }
 
@@ -363,15 +381,16 @@ void AIOVocalEditor::resized()
 
     auto layoutRow = [] (juce::Rectangle<int> row, std::vector<Section*> secs)
     {
-        int total = 0;
-        for (auto* s : secs) total += (int) s->knobs.size();
+        float total = 0;
+        for (auto* s : secs) total += (float) s->knobs.size() + s->extra;
         const int gap = 10;
-        const int unit = (row.getWidth() - gap * ((int) secs.size() - 1)) / total;
+        const float unit = (float) (row.getWidth() - gap * ((int) secs.size() - 1)) / total;
         for (auto* s : secs)
         {
-            s->area = row.removeFromLeft (unit * (int) s->knobs.size());
+            s->area = row.removeFromLeft ((int) (unit * ((float) s->knobs.size() + s->extra)));
             row.removeFromLeft (gap);
             auto inner = s->area.reduced (4).withTrimmedTop (22);
+            s->extraArea = inner.removeFromRight ((int) (unit * s->extra));
             const int kw = inner.getWidth() / (int) s->knobs.size();
             for (auto* k : s->knobs)
             {
@@ -382,8 +401,17 @@ void AIOVocalEditor::resized()
         }
     };
 
-    layoutRow (row1, { &sections[0], &sections[1], &sections[2], &sections[3], &sections[8] });
-    layoutRow (row2, { &sections[4], &sections[5], &sections[6], &sections[7] });
+    layoutRow (row1, { &sections[0], &sections[9], &sections[1], &sections[2], &sections[3] });
+    layoutRow (row2, { &sections[4], &sections[5], &sections[6], &sections[7], &sections[8] });
+
+    // Auto-Tune: tonacja i skala obok gałek
+    auto ex = sections[9].extraArea.reduced (4, 0);
+    ex = ex.withSizeKeepingCentre (ex.getWidth(), 112);
+    keyLabel.setBounds (ex.removeFromTop (20));
+    keyBox.setBounds (ex.removeFromTop (26));
+    ex.removeFromTop (14);
+    scaleLabel.setBounds (ex.removeFromTop (20));
+    scaleBox.setBounds (ex.removeFromTop (26));
 
     // wybór nuty delaya w sekcji PRZESTRZEŃ (pod tytułem, po prawej)
     auto sp = sections[7].area;

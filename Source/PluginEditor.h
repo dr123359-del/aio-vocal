@@ -29,7 +29,7 @@ private:
         juce::Label label;
         std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> att;
     };
-    struct Section { juce::String title; std::vector<Knob*> knobs; juce::Rectangle<int> area; };
+    struct Section { juce::String title; std::vector<Knob*> knobs; juce::Rectangle<int> area; float extra = 0.0f; juce::Rectangle<int> extraArea {}; };
 
     Knob* addKnob (const juce::String& paramId, const juce::String& text);
 
@@ -42,7 +42,9 @@ private:
 
     juce::TextButton autoButton, bypassButton;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> bypassAtt;
-    juce::ComboBox styleBox, divBox;
+    juce::ComboBox styleBox, divBox, keyBox, scaleBox;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> keyAtt, scaleAtt;
+    juce::Label keyLabel, scaleLabel;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> styleAtt, divAtt;
     juce::Label divLabel;
     juce::TextEditor reportBox;

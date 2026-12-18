@@ -2,6 +2,7 @@
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <juce_dsp/juce_dsp.h>
 #include "VocalAnalyzer.h"
+#include "PitchTools.h"
 
 class AIOVocalProcessor : public juce::AudioProcessor,
                           private juce::AudioProcessorValueTreeState::Listener,
@@ -77,9 +78,20 @@ private:
     float limGain = 1.0f, limRelCoef = 0.001f;
     juce::SmoothedValue<float> inGain, outGain, makeup, satDrive, dlyMix, revMix, distAmt, widthAmt, wetAmt, pitchMixAmt, wobbleAmt;
     juce::AudioBuffer<float> dblLine;
-    juce::AudioBuffer<float> psLine, wbLine;
-    float psWindow = 2000.0f, psPhase = 0.0f;
-    int psWrite = 0, wbWrite = 0;
+    juce::AudioBuffer<float> wbLine;
+    int wbWrite = 0;
+    PitchShifter creativeShifter, tuneShifter;
+    YinDetector yin;
+    float tuneCorr = 0.0f, tuneTarget = 0.0f;
+    juce::SmoothedValue<float> tuneMix;
+    std::array<float, 12> pitchClassHist {};
+    int detectedKey = -1, detectedMode = 1;
+    juce::dsp::LinkwitzRileyFilter<float> ottSplit1, ottSplit2;
+    std::array<float, 3> ottEnv {};
+    float ottAtt = 0.01f, ottRel = 0.001f;
+    juce::AudioBuffer<float> glitchBuf;
+    int glitchPos = 0, glitchStepLen = 6000, glitchLoop = 1;
+    bool glitchActive = false;
     float wowPhase = 0.0f, flutterPhase = 0.0f;
     float holdCount = 0.0f, held[2] {};
     float crackleEnv = 0.0f;
