@@ -34,7 +34,7 @@ jobs:
         with:
           tag_name: latest
           name: AIO Vocal (Windows VST3)
-          body: "Rozpakuj ZIP i skopiuj folder 'AIO Vocal.vst3' do C:\\Program Files\\Common Files\\VST3\\, potem w FL Studio: Options > Manage plugins > Find installed plugins."
+          body: "Unzip and copy the 'AIO Vocal.vst3' folder to C:\\Program Files\\Common Files\\VST3\\, then in FL Studio: Options > Manage plugins > Find installed plugins."
           files: AIO-Vocal-Windows.zip
           make_latest: true
 
