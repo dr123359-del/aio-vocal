@@ -109,6 +109,22 @@ Tempo-synced glitch effects for vocals, locked to FL Studio's tempo. Zero latenc
 
 Download: https://github.com/dr123359-del/aio-vocal/releases/download/latest/AIO-Chop-Windows.zip
 
+## AIO Shape (time & volume shaper)
+
+![AIO Shape](docs/aio-shape.png)
+
+Draw tempo-synced curves on four lanes. Each lane has its own on/off, Rate (1/16 to 4 bars) and Depth.
+
+- **TIME:** how far behind real time the audio plays. A rising line slows it down (half-time), steps make stutters, a steep rise plays backwards, and a slowing curve gives a tape stop. Jumps are crossfaded, so there are no clicks.
+- **VOLUME:** sidechain pump, gates, trance gate, fades.
+- **FILTER:** low-pass, high-pass or band-pass with resonance. Sweeps and wobbles.
+- **PAN:** ping-pong and auto-pan.
+- **Editing:** click to add a point, drag to move, double-click to delete. SNAP locks to a 1/16 grid, and points on the same position make hard steps. Each lane has ready shapes to start from.
+- **Presets:** Half-time, Half-time last beat, Tape stop (end of bar), Scratch, Reverse half, Stutter, Sidechain pump, Trance gate, Wobble filter, Filter sweep up, Ping-pong gate, Lo-fi half-time.
+- Curves are saved with the FL project. Zero latency.
+
+Download: https://github.com/dr123359-del/aio-vocal/releases/download/latest/AIO-Shape-Windows.zip
+
 ## Building
 ```
 cmake -B build
