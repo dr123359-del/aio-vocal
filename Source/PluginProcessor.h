@@ -3,11 +3,13 @@
 #include <juce_dsp/juce_dsp.h>
 #include "VocalAnalyzer.h"
 
-class AIOVocalProcessor : public juce::AudioProcessor
+class AIOVocalProcessor : public juce::AudioProcessor,
+                          private juce::AudioProcessorValueTreeState::Listener,
+                          private juce::AsyncUpdater
 {
 public:
     AIOVocalProcessor();
-    ~AIOVocalProcessor() override = default;
+    ~AIOVocalProcessor() override;
 
     void prepareToPlay (double sampleRate, int samplesPerBlock) override;
     void releaseResources() override {}
@@ -40,7 +42,7 @@ public:
     float getLearnVoicedSeconds() const noexcept { return analyzer.getVoicedSeconds(); }
     bool learnBufferFull() const noexcept { return analyzer.isFull(); }
     bool hasAnalysis() const noexcept { return lastAnalysis.valid; }
-    void applyAnalysis();            // ponownie (np. po zmianie stylu)
+    void applyAnalysis();            // ustawia preset stylu (dopasowany do analizy, jeśli była)
     juce::String getReport() const   { return report; }
 
     static constexpr float learnTargetSeconds = 12.0f;
@@ -57,6 +59,9 @@ private:
     using Coefs  = juce::dsp::IIR::Coefficients<float>;
 
     void updateDsp();
+    void parameterChanged (const juce::String& id, float) override;   // zmiana stylu -> załaduj preset
+    void handleAsyncUpdate() override;
+    std::atomic<int> lastAppliedStyle { 0 };
     float param (const char* id) const { return apvts.getRawParameterValue (id)->load(); }
     void setParam (const char* id, float value);
 
@@ -64,15 +69,18 @@ private:
     int maxBlock = 512;
 
     // tor: HPF -> gate -> EQ korekcyjny -> kompresor -> de-esser -> saturacja -> EQ barwy -> (delay, reverb) -> limiter
-    std::array<Filter, 2> hpf1, hpf2, mudEq, boxEq, harshEq, lowShelf, presEq, airShelf, revHp, dlyLp;
+    std::array<Filter, 2> hpf1, hpf2, mudEq, boxEq, harshEq, lowShelf, presEq, airShelf, revHp, dlyLp, lofiHp, lofiLp;
     juce::dsp::NoiseGate<float> gate;
     juce::dsp::Compressor<float> comp;
     juce::dsp::LinkwitzRileyFilter<float> deessSplit;
     juce::dsp::Reverb reverb;
     float limGain = 1.0f, limRelCoef = 0.001f;
-    juce::SmoothedValue<float> inGain, outGain, makeup, satDrive, dlyMix, revMix;
+    juce::SmoothedValue<float> inGain, outGain, makeup, satDrive, dlyMix, revMix, distAmt, widthAmt, wetAmt;
+    juce::AudioBuffer<float> dblLine;
+    int dblWrite = 0;
+    float lfoPhase = 0.0f;
 
-    std::array<float, 9> lastFilterVals {};
+    std::array<float, 10> lastFilterVals {};
     float deessEnv = 0.0f, deessAtt = 0.0f, deessRel = 0.0f;
 
     juce::AudioBuffer<float> dryBuf, delayLine, fxBuf, revBuf;

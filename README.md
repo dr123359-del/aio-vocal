@@ -12,11 +12,20 @@ i puszczasz wokal. Plugin słucha ok. 12 s śpiewu, analizuje nagranie i **sam u
 | Kompresor | wyrównanie dynamiki | ratio z rozpiętości dynamiki nagrania, próg i makeup ze stylu |
 | De-esser | dzielenie pasma, tłumi tylko górę na S/Sz/Cz | próg i siła z poziomu sybilantów |
 | Barwa | saturacja, dół 150 Hz, obecność 5 kHz, powietrze 12 kHz | dodaje jasność, gdy wokal jest matowy |
+| Charakter | przester, dubler stereo, filtr lo-fi | z presetu |
 | Przestrzeń | delay zsynchronizowany z BPM z FL i pogłos | zależnie od stylu |
 | Wyjście | limiter szczytowy | sufit -1 dB |
 
-Style: **Rap / Trap, Pop, R&B / Soul, Rock, Drill, Mowa / Podcast**. Zmiana stylu po analizie
-od razu przelicza wszystkie ustawienia. Każdą gałkę możesz potem dalej kręcić ręcznie.
+Style: **Rap / Trap, Pop, R&B / Soul, Rock, Drill, Mowa / Podcast**.
+
+Presety w klimacie artystów: **che (rage), Bleood Slayr (rage/jerk), mattproxy (hyperpop), disoc8 (dark),
+rebzyyx (glitch), Lucy Bedroque (bedroom)**. To interpretacja brzmienia tej sceny, a nie oryginalne
+ustawienia artystów.
+
+Wybranie presetu z listy od razu ustawia gałki. Kliknięcie AUTO dopasowuje preset do Twojego głosu.
+
+Sekcja **CHARAKTER**: przester (rage), szerokość / dubler stereo i lo-fi / telefon.
+Przycisk **A/B** pozwala porównać wynik z oryginałem. Każdą gałkę możesz potem dalej kręcić ręcznie.
 Raport w pluginie mówi, co wykrył i dlaczego to ustawił.
 
 ![AIO Vocal](docs/screenshot.png)

@@ -4,21 +4,43 @@
 
 namespace
 {
-    // ===== Charakter stylów =====
+    // ===== Charakter stylów / presetów =====
     struct Style
     {
         float compDepth, ratioMul, attackMs, releaseMs, sat, presence, air;
         float revMix, revSize, dlyMix; int dlyDiv; float dlyFb, deessAggr, hpfBase;
+        float dist, width, lofi;
+        const char* description;
     };
 
+    // dlyDiv: 0 = 1/4, 1 = 1/8, 2 = 1/8 kropk., 3 = 1/16
     const Style styles[] = {
-        //  depth ratio  att  rel   sat   pres  air   rev   size  dly  div fb    deess hpf
-        {   7.0f, 1.25f, 5.0f, 60.0f, 0.25f, 1.0f, 1.0f, 0.06f, 0.35f, 0.07f, 1, 0.22f, 1.1f, 90.0f },  // Rap / Trap
-        {   6.0f, 1.00f, 10.0f, 80.0f, 0.15f, 1.0f, 2.0f, 0.13f, 0.60f, 0.09f, 0, 0.30f, 1.0f, 100.0f }, // Pop
-        {   5.0f, 0.90f, 15.0f, 110.0f,0.20f, 0.0f, 1.5f, 0.18f, 0.75f, 0.11f, 2, 0.35f, 1.0f, 90.0f },  // R&B / Soul
-        {   8.0f, 1.35f, 3.0f, 50.0f, 0.45f, 2.0f, 0.0f, 0.10f, 0.50f, 0.06f, 0, 0.20f, 0.9f, 110.0f },  // Rock
-        {   6.0f, 1.10f, 4.0f, 70.0f, 0.30f, 1.5f, 1.0f, 0.08f, 0.45f, 0.10f, 3, 0.30f, 1.1f, 95.0f },   // Drill
-        {   6.0f, 1.00f, 10.0f, 100.0f,0.05f, 0.5f, 0.5f, 0.00f, 0.30f, 0.00f, 0, 0.00f, 1.0f, 80.0f },  // Mowa / Podcast
+        //  depth ratio  att    rel     sat    pres  air   rev    size   dly   div fb     deess hpf     dist  width lofi
+        {   7.0f, 1.25f, 5.0f,  60.0f,  0.25f, 1.0f, 1.0f, 0.06f, 0.35f, 0.07f, 1, 0.22f, 1.1f, 90.0f,  0.00f, 0.15f, 0.00f,
+            "klasyczny, czysty rap: wokal z przodu, mało pogłosu" },
+        {   6.0f, 1.00f, 10.0f, 80.0f,  0.15f, 1.0f, 2.0f, 0.13f, 0.60f, 0.09f, 0, 0.30f, 1.0f, 100.0f, 0.00f, 0.20f, 0.00f,
+            "gładki, jasny pop" },
+        {   5.0f, 0.90f, 15.0f, 110.0f, 0.20f, 0.0f, 1.5f, 0.18f, 0.75f, 0.11f, 2, 0.35f, 1.0f, 90.0f,  0.00f, 0.25f, 0.00f,
+            "ciepły, miękki, dużo przestrzeni" },
+        {   8.0f, 1.35f, 3.0f,  50.0f,  0.45f, 2.0f, 0.0f, 0.10f, 0.50f, 0.06f, 0, 0.20f, 0.9f, 110.0f, 0.10f, 0.10f, 0.00f,
+            "zadziorny, gęsty, do przodu" },
+        {   6.0f, 1.10f, 4.0f,  70.0f,  0.30f, 1.5f, 1.0f, 0.08f, 0.45f, 0.10f, 3, 0.30f, 1.1f, 95.0f,  0.05f, 0.15f, 0.00f,
+            "twardy, suchy, delay 1/16" },
+        {   6.0f, 1.00f, 10.0f, 100.0f, 0.05f, 0.5f, 0.5f, 0.00f, 0.30f, 0.00f, 0, 0.00f, 1.0f, 80.0f,  0.00f, 0.00f, 0.00f,
+            "naturalny głos, bez efektów" },
+        // ----- presety inspirowane scenami / artystami (interpretacja, nie oryginalne ustawienia) -----
+        {   9.0f, 1.50f, 2.0f,  40.0f,  0.50f, 3.0f, 3.0f, 0.08f, 0.40f, 0.08f, 1, 0.25f, 1.2f, 120.0f, 0.45f, 0.30f, 0.00f,
+            "rage: głośno, przester, jasno, mocno skompresowany, krótki pogłos" },
+        {  10.0f, 1.60f, 1.0f,  35.0f,  0.60f, 3.5f, 2.0f, 0.05f, 0.30f, 0.06f, 3, 0.20f, 1.2f, 130.0f, 0.65f, 0.20f, 0.10f,
+            "agresywny rage/jerk: brudny przester, sucho, wokal w twarz" },
+        {   8.0f, 1.30f, 3.0f,  50.0f,  0.35f, 2.5f, 4.0f, 0.12f, 0.55f, 0.10f, 1, 0.30f, 1.2f, 120.0f, 0.20f, 0.45f, 0.00f,
+            "jasny hyperpop: szeroki dubler, dużo powietrza" },
+        {   7.0f, 1.20f, 5.0f,  70.0f,  0.30f, 1.0f, 1.5f, 0.22f, 0.80f, 0.16f, 2, 0.40f, 1.0f, 110.0f, 0.15f, 0.35f, 0.15f,
+            "mroczny, przestrzenny: duży pogłos i delay, lekkie lo-fi" },
+        {   9.0f, 1.40f, 2.0f,  40.0f,  0.40f, 3.0f, 2.0f, 0.10f, 0.50f, 0.12f, 3, 0.35f, 1.2f, 140.0f, 0.30f, 0.40f, 0.40f,
+            "glitch/hyperpop: telefoniczny filtr, delay 1/16, szeroko" },
+        {   6.0f, 1.00f, 12.0f, 120.0f, 0.20f, 0.5f, 4.5f, 0.30f, 0.90f, 0.15f, 2, 0.45f, 1.1f, 100.0f, 0.00f, 0.50f, 0.05f,
+            "marzycielski bedroom: miękko, dużo powietrza i pogłosu, szeroko" },
     };
 
     // Docelowe proporcje pasm dla "gotowego" wokalu (dB względem całości):
@@ -32,7 +54,9 @@ namespace
     juce::String db (float v) { return (v > 0 ? "+" : "") + juce::String (v, 1) + " dB"; }
 }
 
-const juce::StringArray AIOVocalProcessor::styleNames { "Rap / Trap", "Pop", "R&B / Soul", "Rock", "Drill", "Mowa / Podcast" };
+const juce::StringArray AIOVocalProcessor::styleNames { "Rap / Trap", "Pop", "R&B / Soul", "Rock", "Drill", "Mowa / Podcast",
+                                                        "che (rage)", "Bleood Slayr (rage/jerk)", "mattproxy (hyperpop)",
+                                                        "disoc8 (dark)", "rebzyyx (glitch)", "Lucy Bedroque (bedroom)" };
 
 juce::AudioProcessorValueTreeState::ParameterLayout AIOVocalProcessor::createLayout()
 {
@@ -73,6 +97,10 @@ juce::AudioProcessorValueTreeState::ParameterLayout AIOVocalProcessor::createLay
     fl ("presence", "Obecnosc 5k", -6.f, 8.f, 1.f, 0.1f, 0.f, "dB");
     fl ("air", "Powietrze 12k", -6.f, 10.f, 2.f, 0.1f, 0.f, "dB");
 
+    fl ("dist", "Przester", 0.f, 1.f, 0.f, 0.01f);
+    fl ("width", "Szerokosc", 0.f, 1.f, 0.15f, 0.01f);
+    fl ("lofi", "Lo-fi", 0.f, 1.f, 0.f, 0.01f);
+
     fl ("dlyMix", "Delay", 0.f, 0.5f, 0.08f, 0.001f);
     p.push_back (std::make_unique<AudioParameterChoice> (ParameterID { "dlyDiv", 1 }, "Delay Nuta", divNames, 0));
     fl ("dlyFb", "Delay Feedback", 0.f, 0.9f, 0.3f, 0.01f);
@@ -81,6 +109,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout AIOVocalProcessor::createLay
 
     fl ("ceiling", "Limiter Sufit", -6.f, 0.f, -1.f, 0.1f, 0.f, "dB");
     fl ("outGain", "Wyjscie", -24.f, 12.f, 0.f, 0.1f, 0.f, "dB");
+    p.push_back (std::make_unique<AudioParameterBool> (ParameterID { "bypass", 1 }, "Bypass (A/B)", false));
 
     return { p.begin(), p.end() };
 }
@@ -90,6 +119,24 @@ AIOVocalProcessor::AIOVocalProcessor()
                                        .withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
       apvts (*this, nullptr, "AIOVocal", createLayout())
 {
+    apvts.addParameterListener ("style", this);
+}
+
+AIOVocalProcessor::~AIOVocalProcessor()
+{
+    apvts.removeParameterListener ("style", this);
+    cancelPendingUpdate();
+}
+
+void AIOVocalProcessor::parameterChanged (const juce::String&, float)
+{
+    triggerAsyncUpdate();   // może przyjść z wątku audio (automatyka) - ustawienia zmieniamy w wątku GUI
+}
+
+void AIOVocalProcessor::handleAsyncUpdate()
+{
+    if ((int) param ("style") != lastAppliedStyle.load() && ! learning.load())
+        applyAnalysis();
 }
 
 bool AIOVocalProcessor::isBusesLayoutSupported (const BusesLayout& l) const
@@ -105,7 +152,7 @@ void AIOVocalProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
     maxBlock = samplesPerBlock;
     juce::dsp::ProcessSpec spec { sr, (juce::uint32) samplesPerBlock, 2 };
 
-    for (auto* arr : { &hpf1, &hpf2, &mudEq, &boxEq, &harshEq, &lowShelf, &presEq, &airShelf, &revHp, &dlyLp })
+    for (auto* arr : { &hpf1, &hpf2, &mudEq, &boxEq, &harshEq, &lowShelf, &presEq, &airShelf, &revHp, &dlyLp, &lofiHp, &lofiLp })
         for (auto& f : *arr) f.reset();
 
     gate.prepare (spec);
@@ -116,8 +163,12 @@ void AIOVocalProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
     limGain = 1.0f;
     limRelCoef = 1.0f - std::exp (-1.0f / (0.08f * (float) sr));
 
-    for (auto* s : { &inGain, &outGain, &makeup, &satDrive, &dlyMix, &revMix })
+    for (auto* s : { &inGain, &outGain, &makeup, &satDrive, &dlyMix, &revMix, &distAmt, &widthAmt, &wetAmt })
         s->reset (sr, 0.05);
+    dblLine.setSize (1, (int) (sr * 0.06) + 4);
+    dblLine.clear();
+    dblWrite = 0;
+    lfoPhase = 0.0f;
 
     deessAtt = std::exp (-1.0f / (0.0005f * (float) sr));
     deessRel = std::exp (-1.0f / (0.060f * (float) sr));
@@ -136,15 +187,16 @@ void AIOVocalProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
         analyzer.prepare (sr);
     }
     updateDsp();
-    for (auto* s : { &inGain, &outGain, &makeup, &satDrive, &dlyMix, &revMix })
+    for (auto* s : { &inGain, &outGain, &makeup, &satDrive, &dlyMix, &revMix, &distAmt, &widthAmt, &wetAmt })
         s->setCurrentAndTargetValue (s->getTargetValue());
 }
 
 void AIOVocalProcessor::updateDsp()
 {
     // współczynniki filtrów przeliczamy tylko gdy coś się zmieniło (bez alokacji w każdym bloku)
-    const std::array<float, 9> cur { param ("hpf"), param ("mudGain"), param ("boxGain"), param ("harshFreq"),
-                                     param ("harshGain"), param ("lowShelf"), param ("presence"), param ("air"), (float) sr };
+    const std::array<float, 10> cur { param ("hpf"), param ("mudGain"), param ("boxGain"), param ("harshFreq"),
+                                      param ("harshGain"), param ("lowShelf"), param ("presence"), param ("air"),
+                                      param ("lofi"), (float) sr };
     const bool filtersChanged = (cur != lastFilterVals);
     lastFilterVals = cur;
 
@@ -163,6 +215,10 @@ void AIOVocalProcessor::updateDsp()
         setAll (airShelf, Coefs::makeHighShelf (sr, juce::jmin (12000.0, sr * 0.42), 0.7f, juce::Decibels::decibelsToGain (param ("air"))));
         setAll (revHp, Coefs::makeHighPass (sr, 250.0));
         setAll (dlyLp, Coefs::makeLowPass (sr, juce::jmin (5000.0, sr * 0.4)));
+        // lo-fi / "telefon": zwężanie pasma 20 Hz-20 kHz -> ~700 Hz-3.2 kHz
+        const float lf = param ("lofi");
+        setAll (lofiHp, Coefs::makeHighPass (sr, 20.0f * std::pow (35.0f, lf), 0.9f));
+        setAll (lofiLp, Coefs::makeLowPass (sr, juce::jmin (20000.0f * std::pow (0.16f, lf), (float) sr * 0.45f), 0.9f));
     }
 
     gate.setThreshold (param ("gate"));
@@ -193,6 +249,9 @@ void AIOVocalProcessor::updateDsp()
     satDrive.setTargetValue (param ("sat"));
     dlyMix.setTargetValue (param ("dlyMix"));
     revMix.setTargetValue (param ("revMix"));
+    distAmt.setTargetValue (param ("dist"));
+    widthAmt.setTargetValue (param ("width"));
+    wetAmt.setTargetValue (param ("bypass") > 0.5f ? 0.0f : 1.0f);
 
     double bpm = 120.0;
     if (auto* ph = getPlayHead())
@@ -226,6 +285,8 @@ void AIOVocalProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mi
     }
 
     updateDsp();
+
+    for (int c = 0; c < numCh; ++c) dryBuf.copyFrom (c, 0, buffer, c, 0, n);   // do porównania A/B
 
     // ===== nasłuch AUTO (surowy sygnał) =====
     if (learning.load())
@@ -316,8 +377,63 @@ void AIOVocalProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mi
         }
     }
 
+    // 6b: przester (rage / jerk) - twarde nasycenie z wyrównaniem głośności
+    for (int i = 0; i < n; ++i)
+    {
+        const float d = distAmt.getNextValue();
+        if (d < 0.001f) continue;
+        const float g = juce::Decibels::decibelsToGain (d * 30.0f);
+        const float comp = 0.1f / (0.6366f * std::atan (0.1f * g));   // utrzymuje poziom ok. -20 dBFS
+        const float mix = juce::jmin (1.0f, d * 1.6f);
+        for (int c = 0; c < numCh; ++c)
+        {
+            auto* x = buffer.getWritePointer (c);
+            const float wet = 0.6366f * std::atan (x[i] * g) * comp;
+            x[i] += mix * (wet - x[i]);
+        }
+    }
+
     // 7: EQ barwy
     processFilters ({ &lowShelf, &presEq, &airShelf });
+
+    // 7b: lo-fi / telefon
+    if (param ("lofi") > 0.005f) processFilters ({ &lofiHp, &lofiLp });
+
+    // 7c: dubler / szerokość stereo (dwa krótkie, modulowane opóźnienia L/P)
+    {
+        const int len = dblLine.getNumSamples();
+        auto* dl = dblLine.getWritePointer (0);
+        const float msToS = (float) sr * 0.001f;
+        const float lfoInc = juce::MathConstants<float>::twoPi * 0.35f / (float) sr;
+        for (int i = 0; i < n; ++i)
+        {
+            const float w = widthAmt.getNextValue();
+            float mono = 0.0f;
+            for (int c = 0; c < numCh; ++c) mono += buffer.getSample (c, i);
+            mono /= (float) numCh;
+            dl[dblWrite] = mono;
+
+            if (numCh == 2 && w > 0.001f)
+            {
+                auto tap = [&] (float delayMs)
+                {
+                    float rp = (float) dblWrite - delayMs * msToS;
+                    while (rp < 0) rp += (float) len;
+                    const int i0 = (int) rp, i1 = (i0 + 1) % len;
+                    const float fr = rp - (float) i0;
+                    return dl[i0] + fr * (dl[i1] - dl[i0]);
+                };
+                const float l = tap (13.0f + 2.0f * std::sin (lfoPhase));
+                const float r = tap (21.0f + 2.0f * std::cos (lfoPhase * 1.3f));
+                const float amt = 0.55f * w;
+                buffer.getWritePointer (0)[i] += amt * l;
+                buffer.getWritePointer (1)[i] += amt * r;
+            }
+            lfoPhase += lfoInc;
+            if (lfoPhase > 100.0f * juce::MathConstants<float>::twoPi) lfoPhase -= 100.0f * juce::MathConstants<float>::twoPi;
+            if (++dblWrite >= len) dblWrite = 0;
+        }
+    }
 
     // 8: delay + pogłos (równoległe wysyłki)
     {
@@ -384,6 +500,14 @@ void AIOVocalProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mi
                 buffer.setSample (c, i, juce::jlimit (-ceil, ceil, buffer.getSample (c, i) * limGain));
         }
     }
+    // bypass A/B (płynne przejście)
+    if (wetAmt.isSmoothing() || wetAmt.getTargetValue() < 0.5f)
+        for (int i = 0; i < n; ++i)
+        {
+            const float w = wetAmt.getNextValue();
+            for (int c = 0; c < numCh; ++c)
+                buffer.setSample (c, i, dryBuf.getSample (c, i) + w * (buffer.getSample (c, i) - dryBuf.getSample (c, i)));
+        }
     meterOut = juce::Decibels::gainToDecibels (buffer.getMagnitude (0, n), -100.0f);
 }
 
@@ -424,16 +548,31 @@ void AIOVocalProcessor::setParam (const char* id, float value)
 
 void AIOVocalProcessor::applyAnalysis()
 {
-    const auto& a = lastAnalysis;
-    if (! a.valid) return;
+    // bez analizy: neutralny "głos", żeby preset dało się użyć od razu
+    VocalAnalyzer::Result neutral;
+    neutral.valid = true;
+    neutral.medianDb = -20.0f - param ("inGain");
+    neutral.peakDb = -6.0f;
+    neutral.noiseFloorDb = -100.0f;
+    neutral.dynamicRangeDb = 8.0f;
+    for (size_t b = 0; b < VocalAnalyzer::NumBands; ++b) neutral.bandRelDb[b] = target[b];
+    neutral.sibilanceP80Db = -34.0f - param ("inGain");
+    neutral.sibilanceRatioP95Db = -12.0f;
+    const bool fromAnalysis = lastAnalysis.valid;
+    const auto& a = fromAnalysis ? lastAnalysis : neutral;
 
     const int styleIdx = juce::jlimit (0, styleNames.size() - 1, (int) param ("style"));
+    lastAppliedStyle = styleIdx;
     const auto& st = styles[styleIdx];
     auto dev = [&] (int b) { return a.bandRelDb[(size_t) b] - target[b]; };
     using B = VocalAnalyzer::Band;
 
     juce::StringArray lines;
-    lines.add ("AUTO gotowe (" + styleNames[styleIdx] + ", przeanalizowano " + juce::String (a.activeSeconds, 1) + " s wokalu):");
+    if (fromAnalysis)
+        lines.add ("AUTO gotowe (" + styleNames[styleIdx] + ", przeanalizowano " + juce::String (a.activeSeconds, 1) + " s wokalu):");
+    else
+        lines.add (T ("Preset ") + styleNames[styleIdx] + T (" załadowany. Kliknij AUTO, żeby dopasować go do Twojego głosu."));
+    lines.add (T ("Charakter: ") + T (st.description));
 
     // --- gain staging ---
     const float inG = juce::jlimit (-24.0f, 24.0f, -20.0f - a.medianDb);
@@ -514,6 +653,13 @@ void AIOVocalProcessor::applyAnalysis()
     lines.add (T ("- Przestrzeń: delay ") + divNames[st.dlyDiv] + " " + juce::String ((int) (st.dlyMix * 100)) + T ("%, pogłos ")
                + juce::String ((int) (st.revMix * 100)) + "% (BPM z FL)");
 
+    setParam ("dist", st.dist);
+    setParam ("width", st.width);
+    setParam ("lofi", st.lofi);
+    if (st.dist > 0.0f || st.lofi > 0.0f || st.width > 0.0f)
+        lines.add (T ("- Charakter: przester ") + juce::String ((int) (st.dist * 100)) + T ("%, szerokość ")
+                   + juce::String ((int) (st.width * 100)) + "%, lo-fi " + juce::String ((int) (st.lofi * 100)) + "%");
+
     setParam ("ceiling", -1.0f);
     setParam ("outGain", 0.0f);
     lines.add (T ("- Limiter: sufit -1 dB. Wszystko możesz dalej kręcić ręcznie."));
@@ -537,6 +683,8 @@ void AIOVocalProcessor::setStateInformation (const void* data, int size)
         {
             auto vt = juce::ValueTree::fromXml (*xml);
             report = vt.getProperty ("report", report).toString();
+            // wczytanie projektu nie może nadpisać zapisanych gałek presetem
+            lastAppliedStyle = (int) vt.getChildWithProperty ("id", "style").getProperty ("value", 0.0f);
             apvts.replaceState (vt);
         }
 }

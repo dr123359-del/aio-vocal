@@ -71,7 +71,7 @@ AIOVocalEditor::Knob* AIOVocalEditor::addKnob (const juce::String& id, const juc
     k->att = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (proc.apvts, id, k->slider);
 
     // wyświetlanie wartości z jednostką
-    const bool isPercent = id == "sat" || id == "dlyMix" || id == "dlyFb" || id == "revMix" || id == "revSize";
+    const bool isPercent = id == "sat" || id == "dlyMix" || id == "dlyFb" || id == "revMix" || id == "revSize" || id == "dist" || id == "width" || id == "lofi";
     const juce::String unit = proc.apvts.getParameter (id)->getLabel();
     k->slider.textFromValueFunction = [isPercent, unit] (double v) -> juce::String
     {
@@ -104,6 +104,8 @@ AIOVocalEditor::AIOVocalEditor (AIOVocalProcessor& p) : AudioProcessorEditor (&p
                                                addKnob ("deessRange", "Max") }, {} });
     sections.push_back ({ T ("BARWA"),       { addKnob ("sat", "Saturacja"), addKnob ("lowShelf", T ("Dół 150")),
                                                addKnob ("presence", T ("Obecność")), addKnob ("air", "Powietrze") }, {} });
+    sections.push_back ({ T ("CHARAKTER"),   { addKnob ("dist", "Przester"), addKnob ("width", T ("Szerokość")),
+                                               addKnob ("lofi", "Lo-fi") }, {} });
     sections.push_back ({ T ("PRZESTRZEŃ"),  { addKnob ("dlyMix", "Delay"), addKnob ("dlyFb", "Feedback"),
                                                addKnob ("revMix", T ("Pogłos")), addKnob ("revSize", "Rozmiar") }, {} });
     sections.push_back ({ T ("WYJŚCIE"),     { addKnob ("ceiling", "Limiter"), addKnob ("outGain", "Gain") }, {} });
@@ -120,7 +122,14 @@ AIOVocalEditor::AIOVocalEditor (AIOVocalProcessor& p) : AudioProcessorEditor (&p
     styleBox.addItemList (AIOVocalProcessor::styleNames, 1);
     addAndMakeVisible (styleBox);
     styleAtt = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment> (proc.apvts, "style", styleBox);
-    lastStyle = styleBox.getSelectedItemIndex();
+
+    bypassButton.setButtonText (T ("A/B  (porównaj z oryginałem)"));
+    bypassButton.setClickingTogglesState (true);
+    bypassButton.setColour (juce::TextButton::buttonColourId, panel.brighter (0.15f));
+    bypassButton.setColour (juce::TextButton::buttonOnColourId, juce::Colour (0xffe0463c));
+    bypassButton.setColour (juce::TextButton::textColourOffId, text);
+    addAndMakeVisible (bypassButton);
+    bypassAtt = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (proc.apvts, "bypass", bypassButton);
 
     divBox.addItemList ({ "1/4", "1/8", T ("1/8 kropk."), "1/16" }, 1);
     addAndMakeVisible (divBox);
@@ -140,7 +149,7 @@ AIOVocalEditor::AIOVocalEditor (AIOVocalProcessor& p) : AudioProcessorEditor (&p
     addAndMakeVisible (progress);
     progress.setVisible (false);
 
-    setSize (1000, 640);
+    setSize (1120, 660);
     startTimerHz (30);
 }
 
@@ -160,13 +169,6 @@ void AIOVocalEditor::timerCallback()
     autoButton.setButtonText (learning ? T ("STOP / ZASTOSUJ") : "AUTO");
     progress.setVisible (learning);
 
-    // zmiana stylu -> przelicz ustawienia z ostatniej analizy
-    const int st = styleBox.getSelectedItemIndex();
-    if (st != lastStyle)
-    {
-        lastStyle = st;
-        if (proc.hasAnalysis() && ! learning) proc.applyAnalysis();
-    }
 
     const auto r = proc.getReport();
     if (r != shownReport) { shownReport = r; reportBox.setText (r, false); }
@@ -237,10 +239,12 @@ void AIOVocalEditor::resized()
     auto left = top.removeFromLeft (220).withTrimmedTop (0);
     left = juce::Rectangle<int> (12, 12 + 54, 210, 150);
     styleBox.setBounds (left.removeFromTop (30));
-    left.removeFromTop (10);
-    autoButton.setBounds (left.removeFromTop (60));
-    left.removeFromTop (10);
-    progress.setBounds (left.removeFromTop (20));
+    left.removeFromTop (8);
+    autoButton.setBounds (left.removeFromTop (54));
+    left.removeFromTop (8);
+    bypassButton.setBounds (left.removeFromTop (26));
+    left.removeFromTop (6);
+    progress.setBounds (left.removeFromTop (16));
 
     meterArea = top.removeFromRight (200);
     top.removeFromRight (10);
@@ -276,11 +280,11 @@ void AIOVocalEditor::resized()
         }
     };
 
-    layoutRow (row1, { &sections[0], &sections[1], &sections[2] });
-    layoutRow (row2, { &sections[3], &sections[4], &sections[5], &sections[6] });
+    layoutRow (row1, { &sections[0], &sections[1], &sections[2], &sections[3] });
+    layoutRow (row2, { &sections[4], &sections[5], &sections[6], &sections[7] });
 
     // wybór nuty delaya w sekcji PRZESTRZEŃ (pod tytułem, po prawej)
-    auto sp = sections[5].area;
+    auto sp = sections[6].area;
     divBox.setBounds (sp.getRight() - 90, sp.getY() + 3, 82, 20);
     divLabel.setBounds (sp.getRight() - 170, sp.getY() + 3, 78, 20);
 }

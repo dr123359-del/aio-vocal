@@ -36,7 +36,8 @@ private:
     std::vector<std::unique_ptr<Knob>> knobs;
     std::vector<Section> sections;
 
-    juce::TextButton autoButton;
+    juce::TextButton autoButton, bypassButton;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> bypassAtt;
     juce::ComboBox styleBox, divBox;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> styleAtt, divAtt;
     juce::Label divLabel;
@@ -44,7 +45,6 @@ private:
     juce::String shownReport;
     double learnProgress = 0.0;
     juce::ProgressBar progress { learnProgress };
-    int lastStyle = -1;
 
     float mIn = -100, mOut = -100, mComp = 0, mDeess = 0;
     juce::Rectangle<int> meterArea, headerArea;
