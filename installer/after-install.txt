@@ -1,0 +1,17 @@
+AIO Audio is installed.
+
+The plugins are in:
+C:\Program Files\Common Files\VST3
+
+Use them in FL Studio:
+1. Open FL Studio.
+2. Options > Manage plugins > Find installed plugins (or "Start scan").
+3. Tick the AIO plugins in the list so they show up in the plugin database.
+4. In the Mixer, click an empty slot and pick AIO Vocal, AIO Tune, AIO Harmony, AIO Chop or AIO Shape.
+
+Tips:
+- Put AIO Tune (or AIO Vocal) first on the vocal track.
+- AIO Tune / Harmony / Chop react to MIDI notes: in the plugin's wrapper settings set a MIDI input port, and use the same port on a MIDI Out channel.
+- AIO Reference is in the Start menu: drop a reference track and your mix (exported as WAV) to see what to change.
+
+To update later, just run the new AIO-Setup.exe. It replaces the old versions.

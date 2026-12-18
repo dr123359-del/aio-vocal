@@ -40,6 +40,10 @@ and the report explains what was detected and why each setting was chosen.
 ![AIO Vocal](docs/screenshot.png)
 
 ## Install (Windows)
+
+**Easiest: the installer.** Download [AIO-Setup.exe](https://github.com/dr123359-del/aio-vocal/releases/download/latest/AIO-Setup.exe), run it, pick what you want (all 5 plugins + AIO Reference by default) and click Install. It puts the plugins in `C:\Program Files\Common Files\VST3`, adds Start-menu shortcuts and an uninstaller. Then in FL Studio: Options > Manage plugins > Find installed plugins. Windows may show "Windows protected your PC" because the installer is not code-signed: click "More info" > "Run anyway".
+
+Manual install:
 1. Download `AIO-Vocal-Windows.zip` from **Releases** (latest) and unzip it.
 2. Copy the `AIO Vocal.vst3` folder to `C:\Program Files\Common Files\VST3\`.
 3. In FL Studio: **Options → Manage plugins → Find installed plugins**.
