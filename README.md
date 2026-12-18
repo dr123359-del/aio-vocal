@@ -8,7 +8,7 @@ The plugin listens to about 12 s of singing, analyzes the recording and **sets u
 | Input | gain staging | brings the average vocal level to about -20 dBFS |
 | Low Cut | 24 dB/oct filter | raised when rumble below 80 Hz is detected |
 | Gate | removes noise between phrases | only on when the background noise is less than 40 dB below the vocal |
-| Auto-Tune | pitch detection + correction to the nearest note of the key / scale, speed from smooth to hard robotic | key and scale detected from your vocal, amount and speed from the preset |
+| Auto-Tune | PSOLA engine (formants preserved, no chipmunk effect): speed from smooth to hard robotic, Humanize, Flex-Tune, Formant, Vibrato, MIDI note input | key and scale detected from your vocal, the rest from the preset |
 | Corrective EQ | mud 300 Hz, box 800 Hz, harshness 3.5 kHz | only cuts bands that stick out above a reference vocal |
 | Compressor | evens out dynamics | ratio from the recording's dynamic range, threshold and makeup from the style |
 | De-esser | split-band, only reduces the top end on S/SH/CH | threshold and range from the sibilance level |
@@ -52,6 +52,8 @@ and the report explains what was detected and why each setting was chosen.
 3. Done. Fine-tune the knobs by ear if you like.
 
 Tips:
+- **MIDI mode:** route MIDI to the plugin (in the plugin wrapper: settings → MIDI input port, and the same port on a MIDI Out channel). While notes are held, the vocal is tuned exactly to them.
+- The plugin reports about 45 ms of latency to FL Studio, which compensates for it automatically.
 - Check the Auto-Tune **Key** and **Scale** match your beat. AUTO guesses them from the vocal, but the beat's key is what counts.
 - Put AIO Vocal **first** on the vocal track. Pitch correction (Pitcher, NewTone, Auto-Tune) goes **before** it.
 - Analyze the dry vocal, without other effects.

@@ -127,12 +127,14 @@ AIOVocalEditor::Knob* AIOVocalEditor::addKnob (const juce::String& id, const juc
     // wyświetlanie wartości z jednostką
     const bool isPercent = id == "sat" || id == "dlyMix" || id == "dlyFb" || id == "revMix" || id == "revSize" || id == "dist" || id == "width" || id == "lofi"
                            || id == "pitchMix" || id == "crush" || id == "wobble" || id == "noise"
-                           || id == "tune" || id == "tuneSpeed" || id == "ott" || id == "glitch";
+                           || id == "tune" || id == "tuneSpeed" || id == "ott" || id == "glitch"
+                           || id == "humanize" || id == "flex" || id == "vibDepth";
     const juce::String unit = proc.apvts.getParameter (id)->getLabel();
     k->slider.textFromValueFunction = [isPercent, unit] (double v) -> juce::String
     {
         if (isPercent) return juce::String (juce::roundToInt (v * 100.0)) + " %";
-        if (unit == "Hz") return v >= 1000.0 ? juce::String (v / 1000.0, 2) + " kHz" : juce::String (juce::roundToInt (v)) + " Hz";
+        if (unit == "Hz") return v >= 1000.0 ? juce::String (v / 1000.0, 2) + " kHz"
+                                 : (v < 20.0 ? juce::String (v, 1) : juce::String (juce::roundToInt (v))) + " Hz";
         if (unit == "st") return (v > 0.05 ? "+" : "") + juce::String (v, 1) + " st";
         if (unit == ":1") return juce::String (v, 1) + ":1";
         if (unit == "ms") return juce::String (v, v < 10.0 ? 1 : 0) + " ms";
@@ -170,7 +172,9 @@ AIOVocalEditor::AIOVocalEditor (AIOVocalProcessor& p) : AudioProcessorEditor (&p
     sections.push_back ({ "Space",  { addKnob ("dlyMix", "Delay"), addKnob ("dlyFb", "Feedback"),
                                                addKnob ("revMix", "Reverb"), addKnob ("revSize", "Size") }, {} });
     sections.push_back ({ "Output",     { addKnob ("ceiling", "Limiter"), addKnob ("outGain", "Gain") }, {} });
-    sections.push_back ({ "Auto-Tune",   { addKnob ("tune", "Amount"), addKnob ("tuneSpeed", "Speed") }, {}, 1.6f });
+    sections.push_back ({ "Auto-Tune",   { addKnob ("tune", "Amount"), addKnob ("tuneSpeed", "Speed"), addKnob ("humanize", "Humanize"),
+                                           addKnob ("flex", "Flex-Tune"), addKnob ("formant", "Formant"),
+                                           addKnob ("vibDepth", "Vibrato"), addKnob ("vibRate", "Vib Rate") }, {}, 1.4f });
 
     keyBox.addItemList ({ "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" }, 1);
     scaleBox.addItemList ({ "Major", "Minor", "Chromatic" }, 1);
@@ -226,7 +230,7 @@ AIOVocalEditor::AIOVocalEditor (AIOVocalProcessor& p) : AudioProcessorEditor (&p
     addAndMakeVisible (progress);
     progress.setVisible (false);
 
-    setSize (1400, 720);
+    setSize (1400, 860);
     startTimerHz (30);
 }
 
@@ -354,10 +358,10 @@ void AIOVocalEditor::resized()
     auto area = getLocalBounds().reduced (12);
 
     // górny pasek: logo | styl + AUTO | raport | mierniki
-    auto top = area.removeFromTop (210);
+    auto top = area.removeFromTop (190);
     headerArea = top.removeFromLeft (220).removeFromTop (60);
     auto left = top.removeFromLeft (220).withTrimmedTop (0);
-    left = juce::Rectangle<int> (12, 12 + 62, 210, 142);
+    left = juce::Rectangle<int> (12, 12 + 58, 210, 132);
     styleBox.setBounds (left.removeFromTop (30));
     left.removeFromTop (8);
     autoButton.setBounds (left.removeFromTop (48));
@@ -374,8 +378,10 @@ void AIOVocalEditor::resized()
     area.removeFromTop (12);
 
     // sekcje z gałkami: 2 rzędy
-    const int rowH = (area.getHeight() - 10) / 2;
+    const int rowH = (area.getHeight() - 20) / 3;
     auto row1 = area.removeFromTop (rowH);
+    area.removeFromTop (10);
+    auto rowMid = area.removeFromTop (rowH);
     area.removeFromTop (10);
     auto row2 = area;
 
@@ -401,8 +407,9 @@ void AIOVocalEditor::resized()
         }
     };
 
-    layoutRow (row1, { &sections[0], &sections[9], &sections[1], &sections[2], &sections[3] });
-    layoutRow (row2, { &sections[4], &sections[5], &sections[6], &sections[7], &sections[8] });
+    layoutRow (row1,   { &sections[0], &sections[9], &sections[1] });                  // Input | Auto-Tune | EQ
+    layoutRow (rowMid, { &sections[2], &sections[3], &sections[4], &sections[8] });   // Comp | De-esser | Tone | Output
+    layoutRow (row2,   { &sections[5], &sections[6], &sections[7] });                 // Character | Lo-fi | Space
 
     // Auto-Tune: tonacja i skala obok gałek
     auto ex = sections[9].extraArea.reduced (4, 0);

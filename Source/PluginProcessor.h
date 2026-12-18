@@ -3,6 +3,7 @@
 #include <juce_dsp/juce_dsp.h>
 #include "VocalAnalyzer.h"
 #include "PitchTools.h"
+#include "PsolaTuner.h"
 
 class AIOVocalProcessor : public juce::AudioProcessor,
                           private juce::AudioProcessorValueTreeState::Listener,
@@ -22,7 +23,7 @@ public:
     bool hasEditor() const override { return true; }
 
     const juce::String getName() const override { return "AIO Vocal"; }
-    bool acceptsMidi() const override { return false; }
+    bool acceptsMidi() const override { return true; }
     bool producesMidi() const override { return false; }
     bool isMidiEffect() const override { return false; }
     double getTailLengthSeconds() const override { return 3.0; }
@@ -80,11 +81,11 @@ private:
     juce::AudioBuffer<float> dblLine;
     juce::AudioBuffer<float> wbLine;
     int wbWrite = 0;
-    PitchShifter creativeShifter, tuneShifter;
-    YinDetector yin;
-    float tuneCorr = 0.0f, tuneTarget = 0.0f;
-    juce::SmoothedValue<float> tuneMix;
-    std::array<float, 12> pitchClassHist {};
+    PitchShifter creativeShifter;
+    PsolaTuner psola;
+    juce::AudioBuffer<float> dryDelay;
+    int dryWrite = 0;
+    juce::Array<int> heldNotes;
     int detectedKey = -1, detectedMode = 1;
     juce::dsp::LinkwitzRileyFilter<float> ottSplit1, ottSplit2;
     std::array<float, 3> ottEnv {};

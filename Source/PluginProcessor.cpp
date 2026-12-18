@@ -13,6 +13,7 @@ namespace
         float pitch = 0, pitchMix = 0;           // pitch shift [półtony] i ile przesuniętego głosu
         float crush = 0, wobble = 0, noise = 0;  // bitcrusher, chwianie taśmy, szum/trzaski
         float tune = 0, tuneSpeed = 0;           // Auto-Tune: siła, szybkość (0 = twardy, robotyczny)
+        float humanize = 0, flex = 0, formant = 0;  // Auto-Tune: humanize, flex-tune, formanty [półtony]
         float ott = 0, glitch = 0;               // kompresja wielopasmowa OTT, stutter
         const char* description = "";
     };
@@ -24,7 +25,7 @@ namespace
           .width = 0.15f, .description = "classic clean rap: vocal upfront, little reverb" },
         { .compDepth = 6, .attackMs = 10, .releaseMs = 80, .sat = 0.15f, .presence = 1, .air = 2,
           .revMix = 0.13f, .revSize = 0.6f, .dlyMix = 0.09f, .dlyDiv = 0, .dlyFb = 0.3f, .hpfBase = 100,
-          .width = 0.2f, .tune = 0.5f, .tuneSpeed = 0.5f, .description = "smooth, bright pop with gentle tuning" },
+          .width = 0.2f, .tune = 0.5f, .tuneSpeed = 0.5f, .humanize = 0.4f, .flex = 0.3f, .description = "smooth, bright pop with gentle tuning" },
         { .compDepth = 5, .ratioMul = 0.9f, .attackMs = 15, .releaseMs = 110, .sat = 0.2f, .air = 1.5f,
           .revMix = 0.18f, .revSize = 0.75f, .dlyMix = 0.11f, .dlyDiv = 2, .dlyFb = 0.35f, .hpfBase = 90,
           .width = 0.25f, .description = "warm, soft, lots of space" },
@@ -53,7 +54,7 @@ namespace
         // slayr - "99% autotune", gładki autotune, autotune + pogłos jako znak rozpoznawczy, "Travis Scott"
         { .compDepth = 8, .ratioMul = 1.3f, .attackMs = 3, .releaseMs = 60, .sat = 0.35f, .presence = 2.5f, .air = 3.5f,
           .revMix = 0.24f, .revSize = 0.72f, .dlyMix = 0.13f, .dlyDiv = 1, .dlyFb = 0.35f, .deessAggr = 1.2f, .hpfBase = 120,
-          .dist = 0.25f, .width = 0.35f, .tune = 1, .tuneSpeed = 0.06f, .ott = 0.3f,
+          .dist = 0.25f, .width = 0.35f, .tune = 1, .tuneSpeed = 0.06f, .humanize = 0.25f, .ott = 0.3f,
           .description = "slayr: slick, heavy auto-tune drenched in reverb, clear syllables, light grit" },
         // matt proxy - "fuzzy autotuned vocal leads", "bottom of a tin can", "buzzing, crackling", "digitised vocals"
         { .compDepth = 10, .ratioMul = 1.5f, .attackMs = 2, .releaseMs = 45, .sat = 0.7f, .presence = 1.5f,
@@ -65,19 +66,19 @@ namespace
         { .compDepth = 8, .ratioMul = 1.2f, .attackMs = 4, .releaseMs = 80, .sat = 0.4f, .presence = 1.5f, .air = 2.5f,
           .revMix = 0.22f, .revSize = 0.78f, .dlyMix = 0.15f, .dlyDiv = 2, .dlyFb = 0.38f, .deessAggr = 1.1f, .hpfBase = 120,
           .dist = 0.35f, .width = 0.4f, .lofi = 0.15f, .crush = 0.1f, .wobble = 0.15f, .noise = 0.1f,
-          .tune = 1, .tuneSpeed = 0.04f, .ott = 0.3f,
+          .tune = 1, .tuneSpeed = 0.04f, .humanize = 0.15f, .ott = 0.3f,
           .description = "disoc8 (suicidal love): emotional hard-tuned melody, washed in reverb + delay, light grit" },
         // rebzyyx - "saturated in autotune, bitcrushed, stutter effects", wysoki, kruchy głos, wywodzi się z nightcore
         { .compDepth = 9, .ratioMul = 1.4f, .attackMs = 2, .releaseMs = 45, .sat = 0.4f, .presence = 3.5f, .air = 4.5f,
           .revMix = 0.12f, .revSize = 0.55f, .dlyMix = 0.1f, .dlyDiv = 3, .dlyFb = 0.3f, .deessAggr = 1.3f, .hpfBase = 150,
           .dist = 0.3f, .width = 0.5f, .lofi = 0.1f, .pitch = 4, .pitchMix = 1, .crush = 0.45f,
-          .tune = 1, .tuneSpeed = 0, .ott = 0.55f, .glitch = 0.35f,
+          .tune = 1, .tuneSpeed = 0, .formant = 2.5f, .ott = 0.55f, .glitch = 0.35f,
           .description = "rebzyyx: nightcore-high hard-tuned voice, bitcrushed, stuttering, glossy OTT" },
         // Lucy Bedroque - "ultraprocessed cyborg", autotune + pitch shifting + krzyk, ostrzej na "c"
         { .compDepth = 9, .ratioMul = 1.4f, .attackMs = 2, .releaseMs = 50, .sat = 0.5f, .presence = 2.5f, .air = 3,
           .revMix = 0.1f, .revSize = 0.55f, .dlyMix = 0.08f, .dlyDiv = 1, .dlyFb = 0.3f, .deessAggr = 1.2f, .hpfBase = 140,
           .dist = 0.7f, .width = 0.45f, .lofi = 0.2f, .pitch = 12, .pitchMix = 0.4f, .crush = 0.35f,
-          .tune = 1, .tuneSpeed = 0, .ott = 0.5f, .glitch = 0.1f,
+          .tune = 1, .tuneSpeed = 0, .formant = -1.0f, .ott = 0.5f, .glitch = 0.1f,
           .description = "Lucy Bedroque: ultra-processed cyborg voice, robotic tune, octave-up layer, rough crush" },
     };
 
@@ -150,6 +151,11 @@ juce::AudioProcessorValueTreeState::ParameterLayout AIOVocalProcessor::createLay
     fl ("crush", "Crush", 0.f, 1.f, 0.f, 0.01f);
     fl ("tune", "Auto-Tune Amount", 0.f, 1.f, 0.f, 0.01f);
     fl ("tuneSpeed", "Auto-Tune Speed", 0.f, 1.f, 0.f, 0.01f);
+    fl ("humanize", "Humanize", 0.f, 1.f, 0.f, 0.01f);
+    fl ("flex", "Flex-Tune", 0.f, 1.f, 0.f, 0.01f);
+    fl ("formant", "Formant", -5.f, 5.f, 0.f, 0.1f, 0.f, "st");
+    fl ("vibDepth", "Vibrato", 0.f, 1.f, 0.f, 0.01f);
+    fl ("vibRate", "Vibrato Rate", 3.f, 8.f, 5.5f, 0.1f, 0.f, "Hz");
     p.push_back (std::make_unique<AudioParameterChoice> (ParameterID { "key", 1 }, "Key", keyNames, 0));
     p.push_back (std::make_unique<AudioParameterChoice> (ParameterID { "scale", 1 }, "Scale", scaleNames, 1));
     fl ("ott", "OTT", 0.f, 1.f, 0.f, 0.01f);
@@ -222,10 +228,12 @@ void AIOVocalProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
     for (auto* s : { &inGain, &outGain, &makeup, &satDrive, &dlyMix, &revMix, &distAmt, &widthAmt, &wetAmt, &pitchMixAmt, &wobbleAmt })
         s->reset (sr, 0.05);
     creativeShifter.prepare (sr, 45.0f);
-    tuneShifter.prepare (sr, 28.0f);
-    yin.prepare (sr);
-    tuneCorr = tuneTarget = 0.0f;
-    tuneMix.reset (sr, 0.03);
+    psola.prepare (sr);
+    setLatencySamples (psola.getLatency());
+    dryDelay.setSize (2, psola.getLatency() + samplesPerBlock * 2 + 8);
+    dryDelay.clear();
+    dryWrite = 0;
+    heldNotes.clear();
     for (auto* f : { &ottSplit1, &ottSplit2 }) { f->prepare (spec); f->reset(); }
     ottSplit1.setCutoffFrequency (200.0f);
     ottSplit2.setCutoffFrequency (juce::jmin (3000.0f, (float) sr * 0.4f));
@@ -347,7 +355,7 @@ static float blockRms (const juce::AudioBuffer<float>& b, int ch, int n)
     return s / (float) juce::jmax (1, ch);
 }
 
-void AIOVocalProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
+void AIOVocalProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midiMessages)
 {
     juce::ScopedNoDenormals noDenormals;
     const int n = buffer.getNumSamples();
@@ -365,7 +373,31 @@ void AIOVocalProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mi
 
     updateDsp();
 
-    for (int c = 0; c < numCh; ++c) dryBuf.copyFrom (c, 0, buffer, c, 0, n);   // do porównania A/B
+    // A/B: oryginał opóźniony o tę samą latencję co tor (PSOLA)
+    {
+        const int dl = dryDelay.getNumSamples(), lat = psola.getLatency();
+        for (int i = 0; i < n; ++i)
+        {
+            int rd = dryWrite - lat;
+            if (rd < 0) rd += dl;
+            for (int c = 0; c < numCh; ++c)
+            {
+                dryDelay.setSample (c, dryWrite, buffer.getSample (c, i));
+                dryBuf.setSample (c, i, dryDelay.getSample (c, rd));
+            }
+            if (++dryWrite >= dl) dryWrite = 0;
+        }
+    }
+
+    // MIDI: trzymane nuty = docelowe nuty Auto-Tune
+    for (const auto meta : midiMessages)
+    {
+        const auto msg = meta.getMessage();
+        if (msg.isNoteOn()) { heldNotes.removeFirstMatchingValue (msg.getNoteNumber()); heldNotes.add (msg.getNoteNumber()); }
+        else if (msg.isNoteOff()) heldNotes.removeFirstMatchingValue (msg.getNoteNumber());
+        else if (msg.isAllNotesOff() || msg.isAllSoundOff()) heldNotes.clear();
+    }
+    midiMessages.clear();
 
     // ===== nasłuch AUTO (surowy sygnał) =====
     if (learning.load())
@@ -408,59 +440,28 @@ void AIOVocalProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mi
     // 1-3: Low cut, bramka, EQ korekcyjny
     processFilters ({ &hpf1, &hpf2 });
     if (param ("gate") > -89.0f) gate.process (ctx);
-    // 3b: AUTO-TUNE - detekcja YIN + korekcja do najbliższego dźwięku skali
+    // 3b: AUTO-TUNE (PSOLA, formanty, humanize, flex-tune, vibrato, MIDI)
     {
-        const float amount = param ("tune");
-        const float speed = param ("tuneSpeed");
-        const int key = (int) param ("key");
-        const int scale = juce::jlimit (0, 2, (int) param ("scale"));
-        const float tauMs = 0.5f + speed * speed * 250.0f;                 // 0 = twardy, robotyczny
-        const float coef = std::exp (-1.0f / (tauMs * 0.001f * (float) sr));
-        tuneMix.setTargetValue (amount > 0.001f ? 1.0f : 0.0f);
-        const bool collect = learning.load();
-
+        PsolaTuner::Settings st;
+        st.amount = param ("tune");
+        st.speed = param ("tuneSpeed");
+        st.humanize = param ("humanize");
+        st.flex = param ("flex");
+        st.formantSt = param ("formant");
+        st.vibDepth = param ("vibDepth");
+        st.vibRate = param ("vibRate");
+        st.key = (int) param ("key");
+        st.scale = (int) param ("scale");
+        st.midiNote = heldNotes.isEmpty() ? -1 : heldNotes.getLast();
+        if (st.midiNote >= 0) st.amount = juce::jmax (st.amount, 1.0f);
+        st.transposeSt = param ("pitchMix") >= 0.995f ? param ("pitch") : 0.0f;   // 100% pitch = czysta transpozycja z formantami
+        st.collectHistogram = learning.load();
+        float frame[2];
         for (int i = 0; i < n; ++i)
         {
-            float mono = 0.0f;
-            for (int c = 0; c < numCh; ++c) mono += buffer.getSample (c, i);
-            mono /= (float) numCh;
-
-            if (yin.push (mono))
-            {
-                if (yin.isVoiced())
-                {
-                    const float midi = 69.0f + 12.0f * std::log2 (yin.getFrequency() / 440.0f);
-                    // najbliższy dźwięk w skali
-                    const int base = (int) std::floor (midi);
-                    float bestNote = (float) base, bestDist = 100.0f;
-                    for (int cand = base - 2; cand <= base + 3; ++cand)
-                    {
-                        const int pc = ((cand - key) % 12 + 12) % 12;
-                        if (! scaleMasks[scale][pc]) continue;
-                        const float d = std::abs ((float) cand - midi);
-                        if (d < bestDist) { bestDist = d; bestNote = (float) cand; }
-                    }
-                    tuneTarget = juce::jlimit (-3.0f, 3.0f, (bestNote - midi) * amount);
-                    if (collect)
-                    {
-                        const int pc = ((int) std::round (midi) % 12 + 12) % 12;
-                        pitchClassHist[(size_t) pc] += juce::Decibels::decibelsToGain (yin.getLevelDb() * 0.5f);
-                    }
-                }
-                else
-                    tuneTarget = 0.0f;
-            }
-
-            tuneCorr = coef * tuneCorr + (1.0f - coef) * tuneTarget;
-            const float ratio = std::pow (2.0f, tuneCorr / 12.0f);
-            const float m = tuneMix.getNextValue();
-            for (int c = 0; c < numCh; ++c)
-            {
-                const float x = buffer.getSample (c, i);
-                const float wet = tuneShifter.process (c, x);
-                if (m > 0.0005f) buffer.setSample (c, i, x + m * (wet - x));
-            }
-            tuneShifter.advance (ratio);
+            for (int c = 0; c < numCh; ++c) frame[c] = buffer.getSample (c, i);
+            psola.process (frame, numCh, st);
+            for (int c = 0; c < numCh; ++c) buffer.setSample (c, i, frame[c]);
         }
     }
 
@@ -503,9 +504,10 @@ void AIOVocalProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mi
     // 5b: pitch shifter (kreatywny: warstwa oktawy / podbity głos)
     {
         const float ratio = std::pow (2.0f, param ("pitch") / 12.0f);
+        const bool viaPsola = param ("pitchMix") >= 0.995f;
         for (int i = 0; i < n; ++i)
         {
-            const float mix = pitchMixAmt.getNextValue();
+            const float mix = viaPsola ? 0.0f : pitchMixAmt.getNextValue();
             for (int c = 0; c < numCh; ++c)
             {
                 const float x = buffer.getSample (c, i);
@@ -816,7 +818,7 @@ void AIOVocalProcessor::startLearning()
         const juce::SpinLock::ScopedLockType sl (analyzerLock);
         analyzer.reset();
     }
-    pitchClassHist.fill (0.0f);
+    psola.histogram().fill (0.0f);
     learning = true;
     report = "Listening... play your vocal. I will stop by myself after about " + juce::String ((int) learnTargetSeconds) + " s of singing.";
 }
@@ -839,6 +841,7 @@ void AIOVocalProcessor::finishLearning()
     // tonacja z histogramu wysokości dźwięków wokalu
     detectedKey = -1;
     float total = 0.0f;
+    const auto pitchClassHist = psola.histogram();
     for (auto v : pitchClassHist) total += v;
     if (total > 0.0f)
     {
@@ -989,6 +992,10 @@ void AIOVocalProcessor::applyAnalysis()
     setParam ("noise", st.noise);
     setParam ("tune", st.tune);
     setParam ("tuneSpeed", st.tuneSpeed);
+    setParam ("humanize", st.humanize);
+    setParam ("flex", st.flex);
+    setParam ("formant", st.formant);
+    setParam ("vibDepth", 0.0f);
     setParam ("ott", st.ott);
     setParam ("glitch", st.glitch);
     if (st.tune > 0.0f)
@@ -996,7 +1003,11 @@ void AIOVocalProcessor::applyAnalysis()
                                                                     : pc (st.tuneSpeed))
                    + ", key " + keyNames[(int) param ("key")] + " " + scaleNames[(int) param ("scale")]
                    + (detectedKey >= 0 && fromAnalysis ? " (detected from your vocal - check it matches the beat!)"
-                                                       : " (set the key of your beat!)"));
+                                                       : " (set the key of your beat!)")
+                   + (st.humanize > 0 ? ", humanize " + pc (st.humanize) : juce::String())
+                   + (st.flex > 0 ? ", flex-tune " + pc (st.flex) : juce::String())
+                   + (st.formant != 0 ? ", formant " + juce::String (st.formant > 0 ? "+" : "") + juce::String (st.formant, 1) + " st"
+                                      : juce::String()));
     if (st.ott > 0.0f || st.glitch > 0.0f)
         lines.add ("- OTT " + pc (st.ott) + ", glitch/stutter " + pc (st.glitch));
     if (st.dist > 0.0f || st.width > 0.0f || st.pitchMix > 0.0f)
