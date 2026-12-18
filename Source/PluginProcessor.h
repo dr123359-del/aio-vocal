@@ -92,7 +92,7 @@ private:
     std::atomic<bool> learning { false };
     juce::SpinLock analyzerLock;
     VocalAnalyzer::Result lastAnalysis;
-    juce::String report { juce::String::fromUTF8 ("Kliknij AUTO i puść wokal (najlepiej cały refren / zwrotkę).") };
+    juce::String report { "Click AUTO and play your vocal (ideally a full verse or hook)." };
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (AIOVocalProcessor)
 };

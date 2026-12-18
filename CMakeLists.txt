@@ -35,6 +35,9 @@ juce_add_plugin(AIOVocal
     COPY_PLUGIN_AFTER_BUILD FALSE
     VST3_CATEGORIES Fx Dynamics EQ)
 
+juce_add_binary_data(AIOVocalData SOURCES Resources/background.png)
+set_target_properties(AIOVocalData PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
 target_sources(AIOVocal PRIVATE
     Source/PluginProcessor.cpp
     Source/PluginEditor.cpp
@@ -47,7 +50,7 @@ target_compile_definitions(AIOVocal PUBLIC
     JUCE_DISPLAY_SPLASH_SCREEN=0)
 
 target_link_libraries(AIOVocal
-    PRIVATE juce::juce_audio_utils juce::juce_dsp
+    PRIVATE AIOVocalData juce::juce_audio_utils juce::juce_dsp
     PUBLIC juce::juce_recommended_config_flags juce::juce_recommended_lto_flags juce::juce_recommended_warning_flags)
 
 if(MSVC)
@@ -59,5 +62,5 @@ if(AIO_BUILD_TESTS)
     juce_add_console_app(AIOVocalTest PRODUCT_NAME "AIOVocalTest")
     target_sources(AIOVocalTest PRIVATE tests/TestMain.cpp Source/PluginProcessor.cpp Source/PluginEditor.cpp Source/VocalAnalyzer.cpp)
     target_compile_definitions(AIOVocalTest PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JucePlugin_Name="AIO Vocal")
-    target_link_libraries(AIOVocalTest PRIVATE juce::juce_audio_utils juce::juce_dsp juce::juce_recommended_config_flags)
+    target_link_libraries(AIOVocalTest PRIVATE AIOVocalData juce::juce_audio_utils juce::juce_dsp juce::juce_recommended_config_flags)
 endif()

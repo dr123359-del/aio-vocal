@@ -17,44 +17,44 @@ namespace
     const Style styles[] = {
         //  depth ratio  att    rel     sat    pres  air   rev    size   dly   div fb     deess hpf     dist  width lofi
         {   7.0f, 1.25f, 5.0f,  60.0f,  0.25f, 1.0f, 1.0f, 0.06f, 0.35f, 0.07f, 1, 0.22f, 1.1f, 90.0f,  0.00f, 0.15f, 0.00f,
-            "klasyczny, czysty rap: wokal z przodu, mało pogłosu" },
+            "classic clean rap: vocal upfront, little reverb" },
         {   6.0f, 1.00f, 10.0f, 80.0f,  0.15f, 1.0f, 2.0f, 0.13f, 0.60f, 0.09f, 0, 0.30f, 1.0f, 100.0f, 0.00f, 0.20f, 0.00f,
-            "gładki, jasny pop" },
+            "smooth, bright pop" },
         {   5.0f, 0.90f, 15.0f, 110.0f, 0.20f, 0.0f, 1.5f, 0.18f, 0.75f, 0.11f, 2, 0.35f, 1.0f, 90.0f,  0.00f, 0.25f, 0.00f,
-            "ciepły, miękki, dużo przestrzeni" },
+            "warm, soft, lots of space" },
         {   8.0f, 1.35f, 3.0f,  50.0f,  0.45f, 2.0f, 0.0f, 0.10f, 0.50f, 0.06f, 0, 0.20f, 0.9f, 110.0f, 0.10f, 0.10f, 0.00f,
-            "zadziorny, gęsty, do przodu" },
+            "gritty, dense, in your face" },
         {   6.0f, 1.10f, 4.0f,  70.0f,  0.30f, 1.5f, 1.0f, 0.08f, 0.45f, 0.10f, 3, 0.30f, 1.1f, 95.0f,  0.05f, 0.15f, 0.00f,
-            "twardy, suchy, delay 1/16" },
+            "hard, dry, 1/16 delay" },
         {   6.0f, 1.00f, 10.0f, 100.0f, 0.05f, 0.5f, 0.5f, 0.00f, 0.30f, 0.00f, 0, 0.00f, 1.0f, 80.0f,  0.00f, 0.00f, 0.00f,
-            "naturalny głos, bez efektów" },
+            "natural voice, no effects" },
         // ----- presety inspirowane scenami / artystami (interpretacja, nie oryginalne ustawienia) -----
         {   9.0f, 1.50f, 2.0f,  40.0f,  0.50f, 3.0f, 3.0f, 0.08f, 0.40f, 0.08f, 1, 0.25f, 1.2f, 120.0f, 0.45f, 0.30f, 0.00f,
-            "rage: głośno, przester, jasno, mocno skompresowany, krótki pogłos" },
+            "rage: loud, distorted, bright, heavily compressed, short reverb" },
         {  10.0f, 1.60f, 1.0f,  35.0f,  0.60f, 3.5f, 2.0f, 0.05f, 0.30f, 0.06f, 3, 0.20f, 1.2f, 130.0f, 0.65f, 0.20f, 0.10f,
-            "agresywny rage/jerk: brudny przester, sucho, wokal w twarz" },
+            "aggressive rage/jerk: dirty distortion, dry, vocal in your face" },
         {   8.0f, 1.30f, 3.0f,  50.0f,  0.35f, 2.5f, 4.0f, 0.12f, 0.55f, 0.10f, 1, 0.30f, 1.2f, 120.0f, 0.20f, 0.45f, 0.00f,
-            "jasny hyperpop: szeroki dubler, dużo powietrza" },
+            "bright hyperpop: wide doubler, lots of air" },
         {   7.0f, 1.20f, 5.0f,  70.0f,  0.30f, 1.0f, 1.5f, 0.22f, 0.80f, 0.16f, 2, 0.40f, 1.0f, 110.0f, 0.15f, 0.35f, 0.15f,
-            "mroczny, przestrzenny: duży pogłos i delay, lekkie lo-fi" },
+            "dark and spacious: big reverb and delay, light lo-fi" },
         {   9.0f, 1.40f, 2.0f,  40.0f,  0.40f, 3.0f, 2.0f, 0.10f, 0.50f, 0.12f, 3, 0.35f, 1.2f, 140.0f, 0.30f, 0.40f, 0.40f,
-            "glitch/hyperpop: telefoniczny filtr, delay 1/16, szeroko" },
+            "glitch/hyperpop: telephone filter, 1/16 delay, wide" },
         {   6.0f, 1.00f, 12.0f, 120.0f, 0.20f, 0.5f, 4.5f, 0.30f, 0.90f, 0.15f, 2, 0.45f, 1.1f, 100.0f, 0.00f, 0.50f, 0.05f,
-            "marzycielski bedroom: miękko, dużo powietrza i pogłosu, szeroko" },
+            "dreamy bedroom: soft, airy, lots of reverb, wide" },
     };
 
     // Docelowe proporcje pasm dla "gotowego" wokalu (dB względem całości):
     //                         Rumble  Low   Mud   Boxy  Mid   Harsh  Sib    Air
     constexpr float target[] = { -32.f, -7.f, -5.f, -6.f, -8.f, -12.f, -17.f, -24.f };
 
-    const juce::StringArray divNames { "1/4", "1/8", "1/8 kropk.", "1/16" };
+    const juce::StringArray divNames { "1/4", "1/8", "1/8 dotted", "1/16" };
     constexpr float divBeats[] = { 1.0f, 0.5f, 0.75f, 0.25f };
 
     juce::String T (const char* utf8) { return juce::String::fromUTF8 (utf8); }
     juce::String db (float v) { return (v > 0 ? "+" : "") + juce::String (v, 1) + " dB"; }
 }
 
-const juce::StringArray AIOVocalProcessor::styleNames { "Rap / Trap", "Pop", "R&B / Soul", "Rock", "Drill", "Mowa / Podcast",
+const juce::StringArray AIOVocalProcessor::styleNames { "Rap / Trap", "Pop", "R&B / Soul", "Rock", "Drill", "Speech / Podcast",
                                                         "che (rage)", "Bleood Slayr (rage/jerk)", "mattproxy (hyperpop)",
                                                         "disoc8 (dark)", "rebzyyx (glitch)", "Lucy Bedroque (bedroom)" };
 
@@ -71,44 +71,44 @@ juce::AudioProcessorValueTreeState::ParameterLayout AIOVocalProcessor::createLay
                                                             AudioParameterFloatAttributes().withLabel (unit)));
     };
 
-    p.push_back (std::make_unique<AudioParameterChoice> (ParameterID { "style", 1 }, "Styl", styleNames, 0));
+    p.push_back (std::make_unique<AudioParameterChoice> (ParameterID { "style", 1 }, "Style", styleNames, 0));
 
-    fl ("inGain", "Wejscie", -24.f, 24.f, 0.f, 0.1f, 0.f, "dB");
+    fl ("inGain", "Input", -24.f, 24.f, 0.f, 0.1f, 0.f, "dB");
     fl ("hpf", "Low Cut", 20.f, 300.f, 90.f, 1.f, 100.f, "Hz");
-    fl ("gate", "Bramka", -90.f, -20.f, -90.f, 0.1f, 0.f, "dB");
+    fl ("gate", "Gate", -90.f, -20.f, -90.f, 0.1f, 0.f, "dB");
 
-    fl ("mudGain", "Bloto 300Hz", -12.f, 6.f, 0.f, 0.1f, 0.f, "dB");
-    fl ("boxGain", "Pudlo 800Hz", -12.f, 6.f, 0.f, 0.1f, 0.f, "dB");
-    fl ("harshFreq", "Ostrosc Hz", 2000.f, 6000.f, 3500.f, 1.f, 3500.f, "Hz");
-    fl ("harshGain", "Ostrosc", -12.f, 6.f, 0.f, 0.1f, 0.f, "dB");
+    fl ("mudGain", "Mud 300Hz", -12.f, 6.f, 0.f, 0.1f, 0.f, "dB");
+    fl ("boxGain", "Box 800Hz", -12.f, 6.f, 0.f, 0.1f, 0.f, "dB");
+    fl ("harshFreq", "Harsh Freq", 2000.f, 6000.f, 3500.f, 1.f, 3500.f, "Hz");
+    fl ("harshGain", "Harsh", -12.f, 6.f, 0.f, 0.1f, 0.f, "dB");
 
-    fl ("compThresh", "Komp Prog", -50.f, 0.f, -24.f, 0.1f, 0.f, "dB");
-    fl ("compRatio", "Komp Ratio", 1.f, 20.f, 3.f, 0.1f, 4.f, ":1");
-    fl ("compAttack", "Komp Atak", 0.1f, 100.f, 10.f, 0.1f, 10.f, "ms");
-    fl ("compRelease", "Komp Release", 10.f, 500.f, 80.f, 1.f, 100.f, "ms");
-    fl ("compMakeup", "Komp Makeup", 0.f, 24.f, 4.f, 0.1f, 0.f, "dB");
+    fl ("compThresh", "Comp Threshold", -50.f, 0.f, -24.f, 0.1f, 0.f, "dB");
+    fl ("compRatio", "Comp Ratio", 1.f, 20.f, 3.f, 0.1f, 4.f, ":1");
+    fl ("compAttack", "Comp Attack", 0.1f, 100.f, 10.f, 0.1f, 10.f, "ms");
+    fl ("compRelease", "Comp Release", 10.f, 500.f, 80.f, 1.f, 100.f, "ms");
+    fl ("compMakeup", "Comp Makeup", 0.f, 24.f, 4.f, 0.1f, 0.f, "dB");
 
     fl ("deessFreq", "De-ess Hz", 3000.f, 10000.f, 6500.f, 1.f, 6000.f, "Hz");
-    fl ("deessThresh", "De-ess Prog", -60.f, 0.f, -30.f, 0.1f, 0.f, "dB");
-    fl ("deessRange", "De-ess Max", 0.f, 18.f, 6.f, 0.1f, 0.f, "dB");
+    fl ("deessThresh", "De-ess Threshold", -60.f, 0.f, -30.f, 0.1f, 0.f, "dB");
+    fl ("deessRange", "De-ess Range", 0.f, 18.f, 6.f, 0.1f, 0.f, "dB");
 
-    fl ("sat", "Saturacja", 0.f, 1.f, 0.2f, 0.01f);
-    fl ("lowShelf", "Dol 150Hz", -6.f, 6.f, 0.f, 0.1f, 0.f, "dB");
-    fl ("presence", "Obecnosc 5k", -6.f, 8.f, 1.f, 0.1f, 0.f, "dB");
-    fl ("air", "Powietrze 12k", -6.f, 10.f, 2.f, 0.1f, 0.f, "dB");
+    fl ("sat", "Saturation", 0.f, 1.f, 0.2f, 0.01f);
+    fl ("lowShelf", "Low 150Hz", -6.f, 6.f, 0.f, 0.1f, 0.f, "dB");
+    fl ("presence", "Presence 5k", -6.f, 8.f, 1.f, 0.1f, 0.f, "dB");
+    fl ("air", "Air 12k", -6.f, 10.f, 2.f, 0.1f, 0.f, "dB");
 
-    fl ("dist", "Przester", 0.f, 1.f, 0.f, 0.01f);
-    fl ("width", "Szerokosc", 0.f, 1.f, 0.15f, 0.01f);
+    fl ("dist", "Distortion", 0.f, 1.f, 0.f, 0.01f);
+    fl ("width", "Width", 0.f, 1.f, 0.15f, 0.01f);
     fl ("lofi", "Lo-fi", 0.f, 1.f, 0.f, 0.01f);
 
     fl ("dlyMix", "Delay", 0.f, 0.5f, 0.08f, 0.001f);
-    p.push_back (std::make_unique<AudioParameterChoice> (ParameterID { "dlyDiv", 1 }, "Delay Nuta", divNames, 0));
+    p.push_back (std::make_unique<AudioParameterChoice> (ParameterID { "dlyDiv", 1 }, "Delay Note", divNames, 0));
     fl ("dlyFb", "Delay Feedback", 0.f, 0.9f, 0.3f, 0.01f);
-    fl ("revMix", "Poglos", 0.f, 0.5f, 0.1f, 0.001f);
-    fl ("revSize", "Poglos Rozmiar", 0.f, 1.f, 0.5f, 0.01f);
+    fl ("revMix", "Reverb", 0.f, 0.5f, 0.1f, 0.001f);
+    fl ("revSize", "Reverb Size", 0.f, 1.f, 0.5f, 0.01f);
 
-    fl ("ceiling", "Limiter Sufit", -6.f, 0.f, -1.f, 0.1f, 0.f, "dB");
-    fl ("outGain", "Wyjscie", -24.f, 12.f, 0.f, 0.1f, 0.f, "dB");
+    fl ("ceiling", "Limiter Ceiling", -6.f, 0.f, -1.f, 0.1f, 0.f, "dB");
+    fl ("outGain", "Output", -24.f, 12.f, 0.f, 0.1f, 0.f, "dB");
     p.push_back (std::make_unique<AudioParameterBool> (ParameterID { "bypass", 1 }, "Bypass (A/B)", false));
 
     return { p.begin(), p.end() };
@@ -520,7 +520,7 @@ void AIOVocalProcessor::startLearning()
         analyzer.reset();
     }
     learning = true;
-    report = T ("Słucham... puść wokal. Zatrzymam się sam po ok. ") + juce::String ((int) learnTargetSeconds) + T (" s śpiewu.");
+    report = "Listening... play your vocal. I will stop by myself after about " + juce::String ((int) learnTargetSeconds) + " s of singing.";
 }
 
 void AIOVocalProcessor::finishLearning()
@@ -533,7 +533,7 @@ void AIOVocalProcessor::finishLearning()
     }
     if (! r.valid)
     {
-        report = T ("Za mało materiału - nie wykryłem wokalu. Kliknij AUTO, puść ścieżkę (play) i poczekaj kilka sekund.");
+        report = "Not enough material - no vocal detected. Click AUTO, press play and wait a few seconds.";
         return;
     }
     lastAnalysis = r;
@@ -569,21 +569,21 @@ void AIOVocalProcessor::applyAnalysis()
 
     juce::StringArray lines;
     if (fromAnalysis)
-        lines.add ("AUTO gotowe (" + styleNames[styleIdx] + ", przeanalizowano " + juce::String (a.activeSeconds, 1) + " s wokalu):");
+        lines.add ("AUTO done (" + styleNames[styleIdx] + ", analyzed " + juce::String (a.activeSeconds, 1) + " s of vocal):");
     else
-        lines.add (T ("Preset ") + styleNames[styleIdx] + T (" załadowany. Kliknij AUTO, żeby dopasować go do Twojego głosu."));
-    lines.add (T ("Charakter: ") + T (st.description));
+        lines.add ("Preset " + styleNames[styleIdx] + " loaded. Click AUTO to fit it to your voice.");
+    lines.add ("Character: " + juce::String (st.description));
 
     // --- gain staging ---
     const float inG = juce::jlimit (-24.0f, 24.0f, -20.0f - a.medianDb);
     setParam ("inGain", inG);
-    lines.add (T ("- Poziom: średnio ") + db (a.medianDb) + ", szczyt " + db (a.peakDb) + T ("  ->  wejście ") + db (inG));
-    if (a.peakDb > -0.3f) lines.add (T ("  UWAGA: nagranie dotyka 0 dB - możliwy przester na wejściu (clipping)."));
+    lines.add ("- Level: average " + db (a.medianDb) + ", peak " + db (a.peakDb) + "  ->  input " + db (inG));
+    if (a.peakDb > -0.3f) lines.add ("  WARNING: recording hits 0 dB - it may be clipped at the source.");
 
     // --- low cut ---
     const float hpf = juce::jlimit (60.0f, 130.0f, st.hpfBase + juce::jmax (0.0f, dev (B::Rumble)) * 1.5f);
     setParam ("hpf", hpf);
-    lines.add ("- Dudnienie <80 Hz: " + db (dev (B::Rumble)) + " vs norma  ->  Low Cut " + juce::String ((int) hpf) + " Hz");
+    lines.add ("- Rumble <80 Hz: " + db (dev (B::Rumble)) + " vs target  ->  Low Cut " + juce::String ((int) hpf) + " Hz");
 
     // --- bramka ---
     const float noisePost = a.noiseFloorDb + inG;
@@ -592,12 +592,12 @@ void AIOVocalProcessor::applyAnalysis()
     {
         const float g = juce::jmin (-35.0f, noisePost + 5.0f);
         setParam ("gate", g);
-        lines.add (T ("- Szum tła tylko ") + juce::String ((int) gap) + " dB pod wokalem  ->  bramka ON (" + db (g) + ")");
+        lines.add ("- Background noise only " + juce::String ((int) gap) + " dB below vocal  ->  gate ON (" + db (g) + ")");
     }
     else
     {
         setParam ("gate", -90.0f);
-        lines.add (T ("- Czyste tło (") + juce::String ((int) gap) + T (" dB odstępu)  ->  bramka OFF"));
+        lines.add ("- Clean background (" + juce::String ((int) gap) + " dB below vocal)  ->  gate OFF");
     }
 
     // --- EQ korekcyjny (tylko cięcia) ---
@@ -607,9 +607,9 @@ void AIOVocalProcessor::applyAnalysis()
     setParam ("boxGain", box);
     setParam ("harshGain", harsh);
     setParam ("harshFreq", 3500.0f);
-    lines.add (T ("- Błoto 250-500 Hz: ") + db (dev (B::Mud)) + "  ->  " + db (mud) + " @300 Hz");
-    lines.add (T ("- Pudełkowość 500-1k: ") + db (dev (B::Boxy)) + "  ->  " + db (box) + " @800 Hz");
-    lines.add (T ("- Ostrość 2.5-5k: ") + db (dev (B::Harsh)) + "  ->  " + db (harsh) + " @3.5 kHz");
+    lines.add ("- Mud 250-500 Hz: " + db (dev (B::Mud)) + "  ->  " + db (mud) + " @300 Hz");
+    lines.add ("- Boxiness 500-1k: " + db (dev (B::Boxy)) + "  ->  " + db (box) + " @800 Hz");
+    lines.add ("- Harshness 2.5-5k: " + db (dev (B::Harsh)) + "  ->  " + db (harsh) + " @3.5 kHz");
 
     // --- kompresor ---
     const float thr = -18.0f - st.compDepth;
@@ -620,7 +620,7 @@ void AIOVocalProcessor::applyAnalysis()
     setParam ("compAttack", st.attackMs);
     setParam ("compRelease", st.releaseMs);
     setParam ("compMakeup", mk);
-    lines.add ("- Dynamika " + juce::String (a.dynamicRangeDb, 1) + " dB  ->  kompresja " + juce::String (ratio, 1) + T (":1, próg ")
+    lines.add ("- Dynamics " + juce::String (a.dynamicRangeDb, 1) + " dB  ->  compression " + juce::String (ratio, 1) + ":1, threshold "
                + db (thr) + ", makeup " + db (mk));
 
     // --- de-esser ---
@@ -630,8 +630,8 @@ void AIOVocalProcessor::applyAnalysis()
     setParam ("deessFreq", 6000.0f);
     setParam ("deessThresh", dsThr);
     setParam ("deessRange", dsRange);
-    lines.add ("- Sybilanty (S/Sz/Cz): " + db (dev (B::Sibilance)) + " vs norma  ->  de-esser max " + db (-dsRange)
-               + (dsRange > 7.0f ? " (mocne S!)" : ""));
+    lines.add ("- Sibilance (S/SH/CH): " + db (dev (B::Sibilance)) + " vs target  ->  de-esser up to " + db (-dsRange)
+               + (dsRange > 7.0f ? " (harsh S!)" : ""));
 
     // --- barwa ---
     const float body = juce::jlimit (-3.0f, 3.0f, -dev (B::Low) * 0.4f);
@@ -641,8 +641,8 @@ void AIOVocalProcessor::applyAnalysis()
     setParam ("presence", pres);
     setParam ("air", air);
     setParam ("sat", st.sat);
-    lines.add (T ("- Barwa: dół ") + db (body) + T (", obecność ") + db (pres) + ", powietrze " + db (air)
-               + ", saturacja " + juce::String ((int) (st.sat * 100)) + "%");
+    lines.add ("- Tone: low " + db (body) + ", presence " + db (pres) + ", air " + db (air)
+               + ", saturation " + juce::String ((int) (st.sat * 100)) + "%");
 
     // --- przestrzeń ---
     setParam ("dlyMix", st.dlyMix);
@@ -650,19 +650,19 @@ void AIOVocalProcessor::applyAnalysis()
     setParam ("dlyFb", st.dlyFb);
     setParam ("revMix", st.revMix);
     setParam ("revSize", st.revSize);
-    lines.add (T ("- Przestrzeń: delay ") + divNames[st.dlyDiv] + " " + juce::String ((int) (st.dlyMix * 100)) + T ("%, pogłos ")
-               + juce::String ((int) (st.revMix * 100)) + "% (BPM z FL)");
+    lines.add ("- Space: delay " + divNames[st.dlyDiv] + " " + juce::String ((int) (st.dlyMix * 100)) + "%, reverb "
+               + juce::String ((int) (st.revMix * 100)) + "% (synced to FL tempo)");
 
     setParam ("dist", st.dist);
     setParam ("width", st.width);
     setParam ("lofi", st.lofi);
     if (st.dist > 0.0f || st.lofi > 0.0f || st.width > 0.0f)
-        lines.add (T ("- Charakter: przester ") + juce::String ((int) (st.dist * 100)) + T ("%, szerokość ")
+        lines.add ("- Character: distortion " + juce::String ((int) (st.dist * 100)) + "%, width "
                    + juce::String ((int) (st.width * 100)) + "%, lo-fi " + juce::String ((int) (st.lofi * 100)) + "%");
 
     setParam ("ceiling", -1.0f);
     setParam ("outGain", 0.0f);
-    lines.add (T ("- Limiter: sufit -1 dB. Wszystko możesz dalej kręcić ręcznie."));
+    lines.add ("- Limiter: ceiling -1 dB. You can still tweak every knob by hand.");
 
     report = lines.joinIntoString ("\n");
 }

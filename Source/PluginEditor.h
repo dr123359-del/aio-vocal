@@ -1,11 +1,14 @@
 #pragma once
 #include "PluginProcessor.h"
+#include "BinaryData.h"
 
 class AIOLookAndFeel : public juce::LookAndFeel_V4
 {
 public:
     AIOLookAndFeel();
     void drawRotarySlider (juce::Graphics&, int x, int y, int w, int h, float pos, float start, float end, juce::Slider&) override;
+    void drawButtonBackground (juce::Graphics&, juce::Button&, const juce::Colour&, bool over, bool down) override;
+    juce::Font getTextButtonFont (juce::TextButton&, int buttonHeight) override;
 };
 
 class AIOVocalEditor : public juce::AudioProcessorEditor, private juce::Timer
@@ -32,6 +35,7 @@ private:
 
     AIOVocalProcessor& proc;
     AIOLookAndFeel lnf;
+    juce::Image background;
 
     std::vector<std::unique_ptr<Knob>> knobs;
     std::vector<Section> sections;
