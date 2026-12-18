@@ -77,6 +77,22 @@ The same PSOLA engine as in AIO Vocal, as a stand-alone pitch-correction plugin.
 Install it like AIO Vocal: copy the `AIO Tune.vst3` folder from `AIO-Tune-Windows.zip` to `C:\Program Files\Common Files\VST3\`.
 Download: https://github.com/dr123359-del/aio-vocal/releases/download/latest/AIO-Tune-Windows.zip
 
+## AIO Harmony (vocal harmonizer)
+
+![AIO Harmony](docs/aio-harmony.png)
+
+Instant backing vocals from your lead, using the same PSOLA engine (formants stay natural).
+
+- **4 voices:** each has an interval in the key (Octave down, 6th/5th/4th/3rd down, Double, 3rd/4th/5th/6th up, Octave up), Level, Pan and Formant.
+- **Key & Scale + DETECT KEY:** the harmonies follow the scale, so a "3rd up" is always the right third for that note.
+- **MIDI chords:** play a chord to the plugin and voices 1–4 sing its notes.
+- **Global:** Lead (dry vocal level), Harmonies (bus level), Width, Humanize (timing and pitch drift per voice, like a real choir), Retune Speed, Darken.
+- **Notes keyboard:** shows what you sing (L) and what each voice sings (1–4) live.
+- **Presets:** Thirds (pop), Triad stack, Wide double, Octaves, Angel choir, Digicore stack, Hyperpop chipmunk, Demon layer, Rage ad-lib, Power fifths.
+
+Use it on an insert (Lead at 100%) or on a send/duplicate track (Lead at 0%, harmonies only).
+Download: https://github.com/dr123359-del/aio-vocal/releases/download/latest/AIO-Harmony-Windows.zip
+
 ## Building
 ```
 cmake -B build

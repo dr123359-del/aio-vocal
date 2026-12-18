@@ -15,7 +15,7 @@ jobs:
       - name: Configure
         run: cmake -B build -A x64
       - name: Build
-        run: cmake --build build --config Release --target AIOVocal_VST3 AIOVocal_Standalone AIOTune_VST3 AIOTune_Standalone
+        run: cmake --build build --config Release --target AIOVocal_VST3 AIOVocal_Standalone AIOTune_VST3 AIOTune_Standalone AIOHarmony_VST3 AIOHarmony_Standalone
       - name: Package
         shell: pwsh
         run: |
@@ -29,6 +29,11 @@ jobs:
           Copy-Item "build/AIOTune_artefacts/Release/Standalone/AIO Tune.exe" tune/
           Copy-Item README.md tune/
           Compress-Archive -Path tune/* -DestinationPath AIO-Tune-Windows.zip
+          New-Item -ItemType Directory -Force harmony | Out-Null
+          Copy-Item -Recurse "build/AIOHarmony_artefacts/Release/VST3/AIO Harmony.vst3" "harmony/AIO Harmony.vst3"
+          Copy-Item "build/AIOHarmony_artefacts/Release/Standalone/AIO Harmony.exe" harmony/
+          Copy-Item README.md harmony/
+          Compress-Archive -Path harmony/* -DestinationPath AIO-Harmony-Windows.zip
       - uses: actions/upload-artifact@v4
         with:
           name: AIO-Vocal-Windows-VST3
@@ -38,11 +43,12 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: AIO Vocal + AIO Tune (Windows VST3)
-          body: "Unzip and copy the 'AIO Vocal.vst3' / 'AIO Tune.vst3' folder to C:\\Program Files\\Common Files\\VST3\\, then in FL Studio: Options > Manage plugins > Find installed plugins."
+          name: AIO Vocal + AIO Tune + AIO Harmony (Windows VST3)
+          body: "Unzip and copy the 'AIO Vocal.vst3' / 'AIO Tune.vst3' / 'AIO Harmony.vst3' folder to C:\\Program Files\\Common Files\\VST3\\, then in FL Studio: Options > Manage plugins > Find installed plugins."
           files: |
             AIO-Vocal-Windows.zip
             AIO-Tune-Windows.zip
+            AIO-Harmony-Windows.zip
           make_latest: true
 
   macos:
@@ -52,10 +58,11 @@ jobs:
       - name: Configure
         run: cmake -B build -G Xcode -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
       - name: Build
-        run: cmake --build build --config Release --target AIOVocal_VST3 AIOTune_VST3
+        run: cmake --build build --config Release --target AIOVocal_VST3 AIOTune_VST3 AIOHarmony_VST3
       - uses: actions/upload-artifact@v4
         with:
           name: AIO-Vocal-macOS-VST3
           path: |
             build/AIOVocal_artefacts/Release/VST3
             build/AIOTune_artefacts/Release/VST3
+            build/AIOHarmony_artefacts/Release/VST3

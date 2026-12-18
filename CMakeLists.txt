@@ -91,6 +91,40 @@ if(MSVC)
     target_compile_options(AIOTune PRIVATE /utf-8)
 endif()
 
+# ---- AIO Harmony: harmonizer wokalu (ten sam silnik PSOLA) ----
+juce_add_plugin(AIOHarmony
+    COMPANY_NAME "AIO Audio"
+    BUNDLE_ID com.aioaudio.aioharmony
+    PLUGIN_MANUFACTURER_CODE Aioa
+    PLUGIN_CODE Aioh
+    PRODUCT_NAME "AIO Harmony"
+    FORMATS VST3 Standalone
+    IS_SYNTH FALSE
+    NEEDS_MIDI_INPUT TRUE
+    NEEDS_MIDI_OUTPUT FALSE
+    IS_MIDI_EFFECT FALSE
+    EDITOR_WANTS_KEYBOARD_FOCUS FALSE
+    COPY_PLUGIN_AFTER_BUILD FALSE
+    VST3_CATEGORIES Fx "Pitch Shift")
+
+target_sources(AIOHarmony PRIVATE
+    Source/Harmony/HarmonyProcessor.cpp
+    Source/Harmony/HarmonyEditor.cpp)
+
+target_compile_definitions(AIOHarmony PUBLIC
+    JUCE_WEB_BROWSER=0
+    JUCE_USE_CURL=0
+    JUCE_VST3_CAN_REPLACE_VST2=0
+    JUCE_DISPLAY_SPLASH_SCREEN=0)
+
+target_link_libraries(AIOHarmony
+    PRIVATE AIOVocalData juce::juce_audio_utils juce::juce_dsp
+    PUBLIC juce::juce_recommended_config_flags juce::juce_recommended_lto_flags juce::juce_recommended_warning_flags)
+
+if(MSVC)
+    target_compile_options(AIOHarmony PRIVATE /utf-8)
+endif()
+
 option(AIO_BUILD_TESTS "Buduj test offline" OFF)
 if(AIO_BUILD_TESTS)
     juce_add_console_app(AIOVocalTest PRODUCT_NAME "AIOVocalTest")
@@ -102,4 +136,8 @@ if(AIO_BUILD_TESTS)
     target_sources(AIOTuneTest PRIVATE tests/TuneTest.cpp Source/Tune/TuneProcessor.cpp Source/Tune/TuneEditor.cpp)
     target_compile_definitions(AIOTuneTest PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0)
     target_link_libraries(AIOTuneTest PRIVATE AIOVocalData juce::juce_audio_utils juce::juce_dsp juce::juce_recommended_config_flags)
+    juce_add_console_app(AIOHarmonyTest PRODUCT_NAME "AIOHarmonyTest")
+    target_sources(AIOHarmonyTest PRIVATE tests/HarmonyTest.cpp Source/Harmony/HarmonyProcessor.cpp Source/Harmony/HarmonyEditor.cpp)
+    target_compile_definitions(AIOHarmonyTest PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0)
+    target_link_libraries(AIOHarmonyTest PRIVATE AIOVocalData juce::juce_audio_utils juce::juce_dsp juce::juce_recommended_config_flags)
 endif()

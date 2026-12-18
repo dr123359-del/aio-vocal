@@ -25,6 +25,8 @@ public:
         float transposeSt = 0;   // transpozycja z zachowaniem formantów
         int key = 0, scale = 1;  // scale: 0 major, 1 minor, 2 chromatic, 3 harmonic minor, 4 minor pent., 5 major pent.
         int midiNote = -1;       // >=0: śpiewaj dokładnie tę nutę (wejście MIDI)
+        bool midiExact = false;  // true: nuta MIDI dokładnie (bez dopasowania oktawy) - harmonie z akordów
+        int scaleSteps = 0;      // harmonia: przesuń nutę docelową o tyle stopni skali (np. +2 = tercja w górę)
         bool collectHistogram = false;
     };
 
@@ -96,11 +98,17 @@ public:
                 if (s.midiNote >= 0)
                 {
                     note = s.midiNote;
-                    while (note - midi > 6.0f) note -= 12;   // ta sama klasa dźwięku, najbliższa oktawa
-                    while (midi - note > 6.0f) note += 12;
+                    if (! s.midiExact)
+                    {
+                        while (note - midi > 6.0f) note -= 12;   // ta sama klasa dźwięku, najbliższa oktawa
+                        while (midi - note > 6.0f) note += 12;
+                    }
                 }
                 else
+                {
                     note = nearestInScale (midi, s.key, s.scale);
+                    if (s.scaleSteps != 0) note = stepInScale (note, s.scaleSteps, s.key, s.scale);
+                }
 
                 const float dev = (float) note - midi;
                 float weight = 1.0f;
@@ -109,7 +117,7 @@ public:
                     const float window = 0.5f * (1.0f - 0.8f * s.flex);
                     weight = juce::jlimit (0.0f, 1.0f, 1.0f - (std::abs (dev) - window) / 0.12f);
                 }
-                target = juce::jlimit (-12.0f, 12.0f, dev * s.amount * weight);
+                target = juce::jlimit (-24.0f, 24.0f, dev * s.amount * weight);
                 if (note != lastNote) { lastNote = note; heldSamples = 0; }
 
                 if (s.collectHistogram)
@@ -226,6 +234,54 @@ private:
         return best;
     }
 
+public:
+    static bool inScale (int note, int key, int scale)
+    {
+        static constexpr int m[6][12] = { { 1,0,1,0,1,1,0,1,0,1,0,1 }, { 1,0,1,1,0,1,0,1,1,0,1,0 }, { 1,1,1,1,1,1,1,1,1,1,1,1 },
+                                          { 1,0,1,1,0,1,0,1,1,0,0,1 }, { 1,0,0,1,0,1,0,1,0,0,1,0 }, { 1,0,1,0,1,0,0,1,0,1,0,0 } };
+        return m[juce::jlimit (0, 5, scale)][((note - key) % 12 + 12) % 12] != 0;
+    }
+
+    static int stepInScale (int note, int steps, int key, int scale)
+    {
+        const int dir = steps > 0 ? 1 : -1;
+        for (int i = 0; i != steps; i += dir)
+        {
+            int guard = 0;
+            do { note += dir; } while (! inScale (note, key, scale) && ++guard < 12);
+        }
+        return note;
+    }
+
+    // tonacja z histogramu klas dźwięków (profile Krumhansla-Kesslera); false = za mało danych
+    static bool detectKey (const std::array<float, 12>& h, int& key, int& mode)
+    {
+        static constexpr float prof[2][12] = { { 6.35f, 2.23f, 3.48f, 2.33f, 4.38f, 4.09f, 2.52f, 5.19f, 2.39f, 3.66f, 2.29f, 2.88f },
+                                               { 6.33f, 2.68f, 3.52f, 5.38f, 2.60f, 3.53f, 2.54f, 4.75f, 3.98f, 2.69f, 3.34f, 3.17f } };
+        float total = 0.0f;
+        for (auto v : h) total += v;
+        if (total <= 0.0f) return false;
+        float best = -1e9f;
+        for (int k = 0; k < 12; ++k)
+            for (int md = 0; md < 2; ++md)
+            {
+                float mp = 0;
+                for (int i = 0; i < 12; ++i) mp += prof[md][i];
+                mp /= 12.0f;
+                const float mh = total / 12.0f;
+                float num = 0, dh = 0, dp = 0;
+                for (int i = 0; i < 12; ++i)
+                {
+                    const float a = h[(size_t) ((i + k) % 12)] - mh, b = prof[md][i] - mp;
+                    num += a * b; dh += a * a; dp += b * b;
+                }
+                const float c = num / std::sqrt (dh * dp + 1e-12f);
+                if (c > best) { best = c; key = k; mode = md; }
+            }
+        return true;
+    }
+
+private:
     void addMark (int64_t pos, float p, bool v)
     {
         marks[(size_t) markHead] = { pos, p, v };
