@@ -9,38 +9,58 @@ namespace
     {
         float compDepth, ratioMul, attackMs, releaseMs, sat, presence, air;
         float revMix, revSize, dlyMix; int dlyDiv; float dlyFb, deessAggr, hpfBase;
-        float dist, width, lofi;
+        float dist, width, lofi;           // przester, dubler stereo, filtr lo-fi (telefon)
+        float pitch, pitchMix;             // pitch shift [półtony], ile przesuniętego głosu (0..1)
+        float crush, wobble, noise;        // bitcrusher, chwianie taśmy, szum/trzaski
         const char* description;
     };
 
-    // dlyDiv: 0 = 1/4, 1 = 1/8, 2 = 1/8 kropk., 3 = 1/16
+    // dlyDiv: 0 = 1/4, 1 = 1/8, 2 = 1/8 dotted, 3 = 1/16
     const Style styles[] = {
-        //  depth ratio  att    rel     sat    pres  air   rev    size   dly   div fb     deess hpf     dist  width lofi
-        {   7.0f, 1.25f, 5.0f,  60.0f,  0.25f, 1.0f, 1.0f, 0.06f, 0.35f, 0.07f, 1, 0.22f, 1.1f, 90.0f,  0.00f, 0.15f, 0.00f,
-            "classic clean rap: vocal upfront, little reverb" },
-        {   6.0f, 1.00f, 10.0f, 80.0f,  0.15f, 1.0f, 2.0f, 0.13f, 0.60f, 0.09f, 0, 0.30f, 1.0f, 100.0f, 0.00f, 0.20f, 0.00f,
-            "smooth, bright pop" },
-        {   5.0f, 0.90f, 15.0f, 110.0f, 0.20f, 0.0f, 1.5f, 0.18f, 0.75f, 0.11f, 2, 0.35f, 1.0f, 90.0f,  0.00f, 0.25f, 0.00f,
-            "warm, soft, lots of space" },
-        {   8.0f, 1.35f, 3.0f,  50.0f,  0.45f, 2.0f, 0.0f, 0.10f, 0.50f, 0.06f, 0, 0.20f, 0.9f, 110.0f, 0.10f, 0.10f, 0.00f,
-            "gritty, dense, in your face" },
-        {   6.0f, 1.10f, 4.0f,  70.0f,  0.30f, 1.5f, 1.0f, 0.08f, 0.45f, 0.10f, 3, 0.30f, 1.1f, 95.0f,  0.05f, 0.15f, 0.00f,
-            "hard, dry, 1/16 delay" },
-        {   6.0f, 1.00f, 10.0f, 100.0f, 0.05f, 0.5f, 0.5f, 0.00f, 0.30f, 0.00f, 0, 0.00f, 1.0f, 80.0f,  0.00f, 0.00f, 0.00f,
-            "natural voice, no effects" },
-        // ----- presety inspirowane scenami / artystami (interpretacja, nie oryginalne ustawienia) -----
-        {   9.0f, 1.50f, 2.0f,  40.0f,  0.50f, 3.0f, 3.0f, 0.08f, 0.40f, 0.08f, 1, 0.25f, 1.2f, 120.0f, 0.45f, 0.30f, 0.00f,
-            "rage: loud, distorted, bright, heavily compressed, short reverb" },
-        {  10.0f, 1.60f, 1.0f,  35.0f,  0.60f, 3.5f, 2.0f, 0.05f, 0.30f, 0.06f, 3, 0.20f, 1.2f, 130.0f, 0.65f, 0.20f, 0.10f,
-            "aggressive rage/jerk: dirty distortion, dry, vocal in your face" },
-        {   8.0f, 1.30f, 3.0f,  50.0f,  0.35f, 2.5f, 4.0f, 0.12f, 0.55f, 0.10f, 1, 0.30f, 1.2f, 120.0f, 0.20f, 0.45f, 0.00f,
-            "bright hyperpop: wide doubler, lots of air" },
-        {   7.0f, 1.20f, 5.0f,  70.0f,  0.30f, 1.0f, 1.5f, 0.22f, 0.80f, 0.16f, 2, 0.40f, 1.0f, 110.0f, 0.15f, 0.35f, 0.15f,
-            "dark and spacious: big reverb and delay, light lo-fi" },
-        {   9.0f, 1.40f, 2.0f,  40.0f,  0.40f, 3.0f, 2.0f, 0.10f, 0.50f, 0.12f, 3, 0.35f, 1.2f, 140.0f, 0.30f, 0.40f, 0.40f,
-            "glitch/hyperpop: telephone filter, 1/16 delay, wide" },
-        {   6.0f, 1.00f, 12.0f, 120.0f, 0.20f, 0.5f, 4.5f, 0.30f, 0.90f, 0.15f, 2, 0.45f, 1.1f, 100.0f, 0.00f, 0.50f, 0.05f,
-            "dreamy bedroom: soft, airy, lots of reverb, wide" },
+        //  depth ratio  att    rel     sat    pres  air   rev    size   dly    div fb     deess hpf
+        //  dist   width  lofi   pitch  pMix   crush  wob    noise
+        {   7.0f, 1.25f, 5.0f,  60.0f,  0.25f, 1.0f, 1.0f, 0.06f, 0.35f, 0.07f, 1, 0.22f, 1.1f, 90.0f,
+            0.00f, 0.15f, 0.00f, 0.0f,  0.00f, 0.00f, 0.00f, 0.00f, "classic clean rap: vocal upfront, little reverb" },
+        {   6.0f, 1.00f, 10.0f, 80.0f,  0.15f, 1.0f, 2.0f, 0.13f, 0.60f, 0.09f, 0, 0.30f, 1.0f, 100.0f,
+            0.00f, 0.20f, 0.00f, 0.0f,  0.00f, 0.00f, 0.00f, 0.00f, "smooth, bright pop" },
+        {   5.0f, 0.90f, 15.0f, 110.0f, 0.20f, 0.0f, 1.5f, 0.18f, 0.75f, 0.11f, 2, 0.35f, 1.0f, 90.0f,
+            0.00f, 0.25f, 0.00f, 0.0f,  0.00f, 0.00f, 0.00f, 0.00f, "warm, soft, lots of space" },
+        {   8.0f, 1.35f, 3.0f,  50.0f,  0.45f, 2.0f, 0.0f, 0.10f, 0.50f, 0.06f, 0, 0.20f, 0.9f, 110.0f,
+            0.10f, 0.10f, 0.00f, 0.0f,  0.00f, 0.00f, 0.00f, 0.00f, "gritty, dense, in your face" },
+        {   6.0f, 1.10f, 4.0f,  70.0f,  0.30f, 1.5f, 1.0f, 0.08f, 0.45f, 0.10f, 3, 0.30f, 1.1f, 95.0f,
+            0.05f, 0.15f, 0.00f, 0.0f,  0.00f, 0.00f, 0.00f, 0.00f, "hard, dry, 1/16 delay" },
+        {   6.0f, 1.00f, 10.0f, 100.0f, 0.05f, 0.5f, 0.5f, 0.00f, 0.30f, 0.00f, 0, 0.00f, 1.0f, 80.0f,
+            0.00f, 0.00f, 0.00f, 0.0f,  0.00f, 0.00f, 0.00f, 0.00f, "natural voice, no effects" },
+
+        // ----- presety inspirowane artystami (interpretacja opisów brzmienia, nie ich oryginalne ustawienia) -----
+        // che: rage, głośny, wysoki, krzyczany autotune, ciągły przester wokalu, lo-fi
+        {  11.0f, 1.70f, 1.0f,  35.0f,  0.60f, 3.0f, 1.0f, 0.06f, 0.30f, 0.05f, 3, 0.20f, 1.3f, 140.0f,
+            0.85f, 0.25f, 0.30f, 2.0f,  0.35f, 0.25f, 0.00f, 0.00f,
+            "che: screamed rage, constant blown-out distortion, high-pitched layer, crushed lo-fi" },
+        // bleood: rage z Florydy - agresywny, przesterowany, suchy
+        {  11.0f, 1.70f, 1.0f,  30.0f,  0.60f, 3.5f, 1.5f, 0.04f, 0.30f, 0.05f, 3, 0.18f, 1.3f, 140.0f,
+            0.80f, 0.15f, 0.20f, 0.0f,  0.00f, 0.15f, 0.00f, 0.00f,
+            "bleood: aggressive rage, heavy distortion, dry and in your face" },
+        // slayr: digicore / rage "heart on sleeve" - melodyjny, podbity pitch, przestrzeń
+        {   8.0f, 1.30f, 3.0f,  60.0f,  0.40f, 2.5f, 4.0f, 0.16f, 0.65f, 0.12f, 1, 0.35f, 1.2f, 120.0f,
+            0.45f, 0.45f, 0.10f, 12.0f, 0.30f, 0.10f, 0.15f, 0.00f,
+            "slayr: digicore, melodic, octave-up layer, distorted but airy" },
+        // matt proxy: eksperymentalny hip-hop, krzyk/śpiew/rap, przesterowane jerk bity, brud, głośno
+        {  10.0f, 1.60f, 1.0f,  40.0f,  0.70f, 2.0f, 0.0f, 0.07f, 0.40f, 0.06f, 3, 0.20f, 1.2f, 150.0f,
+            0.90f, 0.20f, 0.45f, 0.0f,  0.00f, 0.40f, 0.20f, 0.30f,
+            "matt proxy: experimental jerk, screamed, very dirty, crushed and band-limited" },
+        // disoc8: UK underground, ciemny emo-rap (mało informacji - interpretacja)
+        {   8.0f, 1.20f, 4.0f,  80.0f,  0.40f, 1.0f, 1.0f, 0.22f, 0.80f, 0.15f, 2, 0.40f, 1.0f, 120.0f,
+            0.40f, 0.35f, 0.35f, -12.0f, 0.25f, 0.20f, 0.45f, 0.35f,
+            "disoc8: dark emo-rap, low octave layer, tape wobble, dusty lo-fi" },
+        // rebzyyx: hyperpop / emo / eurodance / scenecore - podbity głos, jasno, szeroko
+        {   9.0f, 1.40f, 2.0f,  45.0f,  0.40f, 3.5f, 4.5f, 0.12f, 0.55f, 0.12f, 3, 0.35f, 1.3f, 140.0f,
+            0.35f, 0.50f, 0.15f, 4.0f,  1.00f, 0.15f, 0.00f, 0.00f,
+            "rebzyyx: pitched-up hyperpop, bright, wide, glossy distortion" },
+        // Lucy Bedroque: "ultraprocessed cyborg", autotune + pitch shifting + krzyk, digicore/rage
+        {   9.0f, 1.40f, 2.0f,  50.0f,  0.50f, 2.5f, 3.0f, 0.14f, 0.60f, 0.10f, 1, 0.30f, 1.2f, 130.0f,
+            0.65f, 0.50f, 0.25f, 12.0f, 0.45f, 0.45f, 0.10f, 0.00f,
+            "Lucy Bedroque: ultra-processed cyborg vocal, octave-up layer, digital crush, rough" },
     };
 
     // Docelowe proporcje pasm dla "gotowego" wokalu (dB względem całości):
@@ -55,8 +75,8 @@ namespace
 }
 
 const juce::StringArray AIOVocalProcessor::styleNames { "Rap / Trap", "Pop", "R&B / Soul", "Rock", "Drill", "Speech / Podcast",
-                                                        "che (rage)", "Bleood Slayr (rage/jerk)", "mattproxy (hyperpop)",
-                                                        "disoc8 (dark)", "rebzyyx (glitch)", "Lucy Bedroque (bedroom)" };
+                                                        "che (rage)", "bleood (rage)", "slayr (digicore)", "matt proxy (experimental)",
+                                                        "disoc8 (dark)", "rebzyyx (hyperpop)", "Lucy Bedroque (cyborg)" };
 
 juce::AudioProcessorValueTreeState::ParameterLayout AIOVocalProcessor::createLayout()
 {
@@ -99,7 +119,12 @@ juce::AudioProcessorValueTreeState::ParameterLayout AIOVocalProcessor::createLay
 
     fl ("dist", "Distortion", 0.f, 1.f, 0.f, 0.01f);
     fl ("width", "Width", 0.f, 1.f, 0.15f, 0.01f);
-    fl ("lofi", "Lo-fi", 0.f, 1.f, 0.f, 0.01f);
+    fl ("lofi", "Lo-fi Filter", 0.f, 1.f, 0.f, 0.01f);
+    fl ("pitch", "Pitch", -12.f, 12.f, 0.f, 0.1f, 0.f, "st");
+    fl ("pitchMix", "Pitch Mix", 0.f, 1.f, 0.f, 0.01f);
+    fl ("crush", "Crush", 0.f, 1.f, 0.f, 0.01f);
+    fl ("wobble", "Wobble", 0.f, 1.f, 0.f, 0.01f);
+    fl ("noise", "Noise", 0.f, 1.f, 0.f, 0.01f);
 
     fl ("dlyMix", "Delay", 0.f, 0.5f, 0.08f, 0.001f);
     p.push_back (std::make_unique<AudioParameterChoice> (ParameterID { "dlyDiv", 1 }, "Delay Note", divNames, 0));
@@ -163,8 +188,20 @@ void AIOVocalProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
     limGain = 1.0f;
     limRelCoef = 1.0f - std::exp (-1.0f / (0.08f * (float) sr));
 
-    for (auto* s : { &inGain, &outGain, &makeup, &satDrive, &dlyMix, &revMix, &distAmt, &widthAmt, &wetAmt })
+    for (auto* s : { &inGain, &outGain, &makeup, &satDrive, &dlyMix, &revMix, &distAmt, &widthAmt, &wetAmt, &pitchMixAmt, &wobbleAmt })
         s->reset (sr, 0.05);
+    psWindow = (float) sr * 0.045f;
+    psLine.setSize (2, (int) (psWindow * 2.0f) + 8);
+    psLine.clear();
+    psWrite = 0;
+    psPhase = 0.0f;
+    wbLine.setSize (2, (int) (sr * 0.02) + 8);
+    wbLine.clear();
+    wbWrite = 0;
+    wowPhase = flutterPhase = 0.0f;
+    holdCount = 0.0f;
+    held[0] = held[1] = 0.0f;
+    crackleEnv = 0.0f;
     dblLine.setSize (1, (int) (sr * 0.06) + 4);
     dblLine.clear();
     dblWrite = 0;
@@ -187,7 +224,7 @@ void AIOVocalProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
         analyzer.prepare (sr);
     }
     updateDsp();
-    for (auto* s : { &inGain, &outGain, &makeup, &satDrive, &dlyMix, &revMix, &distAmt, &widthAmt, &wetAmt })
+    for (auto* s : { &inGain, &outGain, &makeup, &satDrive, &dlyMix, &revMix, &distAmt, &widthAmt, &wetAmt, &pitchMixAmt, &wobbleAmt })
         s->setCurrentAndTargetValue (s->getTargetValue());
 }
 
@@ -252,6 +289,8 @@ void AIOVocalProcessor::updateDsp()
     distAmt.setTargetValue (param ("dist"));
     widthAmt.setTargetValue (param ("width"));
     wetAmt.setTargetValue (param ("bypass") > 0.5f ? 0.0f : 1.0f);
+    pitchMixAmt.setTargetValue (param ("pitchMix"));
+    wobbleAmt.setTargetValue (param ("wobble"));
 
     double bpm = 120.0;
     if (auto* ph = getPlayHead())
@@ -365,6 +404,42 @@ void AIOVocalProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mi
         meterDeess = maxGr;
     }
 
+    // 5b: pitch shifter (dwie głowice odczytu z przenikaniem) - warstwa oktawy / podbity głos
+    {
+        const float semi = param ("pitch");
+        const float ratio = std::pow (2.0f, semi / 12.0f);
+        const float inc = (1.0f - ratio) / psWindow;
+        const int len = psLine.getNumSamples();
+        for (int i = 0; i < n; ++i)
+        {
+            const float mix = pitchMixAmt.getNextValue();
+            psPhase += inc;
+            psPhase -= std::floor (psPhase);
+            for (int c = 0; c < numCh; ++c)
+            {
+                auto* dl = psLine.getWritePointer (c);
+                const float x = buffer.getSample (c, i);
+                dl[psWrite] = x;
+                if (mix < 0.0005f) continue;
+                float wet = 0.0f;
+                for (int h = 0; h < 2; ++h)
+                {
+                    float p = psPhase + 0.5f * (float) h;
+                    p -= std::floor (p);
+                    float rp = (float) psWrite - (1.0f + p * psWindow);
+                    if (rp < 0.0f) rp += (float) len;
+                    const int i0 = (int) rp, i1 = (i0 + 1) % len;
+                    const float fr = rp - (float) i0;
+                    const float s0 = dl[i0] + fr * (dl[i1] - dl[i0]);
+                    const float w = std::sin (juce::MathConstants<float>::pi * p);
+                    wet += s0 * w * w;
+                }
+                buffer.setSample (c, i, x + mix * (wet - x));
+            }
+            if (++psWrite >= len) psWrite = 0;
+        }
+    }
+
     // 6: saturacja (miękkie nasycenie, ciepło / harmoniczne)
     for (int i = 0; i < n; ++i)
     {
@@ -382,14 +457,18 @@ void AIOVocalProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mi
     {
         const float d = distAmt.getNextValue();
         if (d < 0.001f) continue;
-        const float g = juce::Decibels::decibelsToGain (d * 30.0f);
-        const float comp = 0.1f / (0.6366f * std::atan (0.1f * g));   // utrzymuje poziom ok. -20 dBFS
+        const float g = juce::Decibels::decibelsToGain (d * 42.0f);
+        const float hard = juce::jlimit (0.0f, 1.0f, (d - 0.45f) * 2.0f);   // powyżej ~50%: twarde obcinanie (fuzz)
+        const float ref = 0.1f;                                              // wyrównanie poziomu do ok. -20 dBFS
+        const float refOut = (1.0f - hard) * 0.6366f * std::atan (ref * g) + hard * juce::jmin (1.0f, ref * g);
+        const float comp = ref / refOut;
         const float mix = juce::jmin (1.0f, d * 1.6f);
         for (int c = 0; c < numCh; ++c)
         {
             auto* x = buffer.getWritePointer (c);
-            const float wet = 0.6366f * std::atan (x[i] * g) * comp;
-            x[i] += mix * (wet - x[i]);
+            const float v = x[i] * g;
+            const float shaped = (1.0f - hard) * 0.6366f * std::atan (v) + hard * juce::jlimit (-1.0f, 1.0f, v);
+            x[i] += mix * (shaped * comp - x[i]);
         }
     }
 
@@ -398,6 +477,70 @@ void AIOVocalProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mi
 
     // 7b: lo-fi / telefon
     if (param ("lofi") > 0.005f) processFilters ({ &lofiHp, &lofiLp });
+
+    // 7b2: bitcrusher (mniej bitów + niższe próbkowanie)
+    if (const float cr = param ("crush"); cr > 0.005f)
+    {
+        const float holdLen = std::pow (8.0f, cr);                   // 1x .. 8x (48 kHz -> ~6 kHz)
+        const float steps = std::pow (2.0f, 15.0f - 11.0f * cr);     // 16 bit -> ~5 bit
+        const float mix = juce::jmin (1.0f, cr * 2.0f);
+        for (int i = 0; i < n; ++i)
+        {
+            holdCount += 1.0f;
+            const bool take = holdCount >= holdLen;
+            if (take) holdCount -= holdLen;
+            for (int c = 0; c < numCh; ++c)
+            {
+                const float x = buffer.getSample (c, i);
+                if (take) held[c] = std::round (x * steps) / steps;
+                buffer.setSample (c, i, x + mix * (held[c] - x));
+            }
+        }
+    }
+
+    // 7b3: chwianie taśmy (wow + flutter)
+    {
+        const int len = wbLine.getNumSamples();
+        const float msToS = (float) sr * 0.001f;
+        const float wowInc = juce::MathConstants<float>::twoPi * 0.6f / (float) sr;
+        const float flInc  = juce::MathConstants<float>::twoPi * 6.5f / (float) sr;
+        for (int i = 0; i < n; ++i)
+        {
+            const float w = wobbleAmt.getNextValue();
+            wowPhase += wowInc;
+            flutterPhase += flInc;
+            if (wowPhase > juce::MathConstants<float>::twoPi) wowPhase -= juce::MathConstants<float>::twoPi;
+            if (flutterPhase > juce::MathConstants<float>::twoPi) flutterPhase -= juce::MathConstants<float>::twoPi;
+            const float dMs = w * (4.0f + 3.5f * std::sin (wowPhase) + 0.35f * std::sin (flutterPhase));
+            for (int c = 0; c < numCh; ++c)
+            {
+                auto* dl = wbLine.getWritePointer (c);
+                dl[wbWrite] = buffer.getSample (c, i);
+                if (w < 0.0005f) continue;
+                float rp = (float) wbWrite - dMs * msToS;
+                if (rp < 0.0f) rp += (float) len;
+                const int i0 = (int) rp, i1 = (i0 + 1) % len;
+                const float fr = rp - (float) i0;
+                buffer.setSample (c, i, dl[i0] + fr * (dl[i1] - dl[i0]));
+            }
+            if (++wbWrite >= len) wbWrite = 0;
+        }
+    }
+
+    // 7b4: szum taśmy + trzaski winylu
+    if (const float nz = param ("noise"); nz > 0.005f)
+    {
+        const float hiss = 0.0035f * nz;
+        const float crackleProb = 0.00025f * nz;
+        for (int i = 0; i < n; ++i)
+        {
+            if (rng.nextFloat() < crackleProb) crackleEnv = (0.05f + 0.2f * rng.nextFloat()) * nz * (rng.nextBool() ? 1.0f : -1.0f);
+            const float cr = crackleEnv;
+            crackleEnv *= 0.55f;
+            for (int c = 0; c < numCh; ++c)
+                buffer.getWritePointer (c)[i] += hiss * (rng.nextFloat() * 2.0f - 1.0f) + cr;
+        }
+    }
 
     // 7c: dubler / szerokość stereo (dwa krótkie, modulowane opóźnienia L/P)
     {
@@ -656,9 +799,19 @@ void AIOVocalProcessor::applyAnalysis()
     setParam ("dist", st.dist);
     setParam ("width", st.width);
     setParam ("lofi", st.lofi);
-    if (st.dist > 0.0f || st.lofi > 0.0f || st.width > 0.0f)
-        lines.add ("- Character: distortion " + juce::String ((int) (st.dist * 100)) + "%, width "
-                   + juce::String ((int) (st.width * 100)) + "%, lo-fi " + juce::String ((int) (st.lofi * 100)) + "%");
+    setParam ("pitch", st.pitch);
+    setParam ("pitchMix", st.pitchMix);
+    setParam ("crush", st.crush);
+    setParam ("wobble", st.wobble);
+    setParam ("noise", st.noise);
+    auto pc = [] (float v) { return juce::String (juce::roundToInt (v * 100.0f)) + "%"; };
+    if (st.dist > 0.0f || st.width > 0.0f || st.pitchMix > 0.0f)
+        lines.add ("- Character: distortion " + pc (st.dist) + ", width " + pc (st.width)
+                   + (st.pitchMix > 0.0f ? ", pitch " + juce::String (st.pitch > 0 ? "+" : "") + juce::String ((int) st.pitch)
+                                           + " st at " + pc (st.pitchMix) : juce::String()));
+    if (st.lofi > 0.0f || st.crush > 0.0f || st.wobble > 0.0f || st.noise > 0.0f)
+        lines.add ("- Lo-fi: filter " + pc (st.lofi) + ", crush " + pc (st.crush) + ", wobble " + pc (st.wobble)
+                   + ", noise " + pc (st.noise));
 
     setParam ("ceiling", -1.0f);
     setParam ("outGain", 0.0f);

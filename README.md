@@ -12,15 +12,25 @@ The plugin listens to about 12 s of singing, analyzes the recording and **sets u
 | Compressor | evens out dynamics | ratio from the recording's dynamic range, threshold and makeup from the style |
 | De-esser | split-band, only reduces the top end on S/SH/CH | threshold and range from the sibilance level |
 | Tone | saturation, low 150 Hz, presence 5 kHz, air 12 kHz | adds brightness when the vocal is dull |
-| Character | distortion, stereo doubler, lo-fi filter | from the preset |
+| Character | distortion (up to fuzz / hard clip), stereo doubler, pitch shifter (±12 st with mix) | from the preset |
+| Lo-fi | telephone filter, bitcrusher (bits + sample rate), tape wobble, tape hiss and vinyl crackle | from the preset |
 | Space | delay synced to FL tempo and reverb | from the style |
 | Output | peak limiter | ceiling -1 dB |
 
 Styles: **Rap / Trap, Pop, R&B / Soul, Rock, Drill, Speech / Podcast**.
 
-Artist-inspired presets: **che (rage), Bleood Slayr (rage/jerk), mattproxy (hyperpop), disoc8 (dark),
-rebzyyx (glitch), Lucy Bedroque (bedroom)**. These are interpretations of the scene's sound, not the
-artists' actual settings.
+Artist-inspired presets (interpretations based on how critics and listeners describe each artist's
+vocal sound, not the artists' actual settings):
+
+| Preset | Sound |
+|---|---|
+| che (rage) | screamed rage, constant blown-out distortion, high-pitched layer, crushed lo-fi |
+| bleood (rage) | aggressive rage, heavy distortion, dry and in your face |
+| slayr (digicore) | melodic digicore, octave-up layer, distorted but airy |
+| matt proxy (experimental) | experimental jerk, screamed, very dirty, crushed and band-limited |
+| disoc8 (dark) | dark emo-rap, low octave layer, tape wobble, dusty lo-fi |
+| rebzyyx (hyperpop) | pitched-up hyperpop, bright, wide, glossy distortion |
+| Lucy Bedroque (cyborg) | ultra-processed "cyborg" vocal, octave-up layer, digital crush, rough |
 
 Picking a preset sets the knobs right away. Clicking AUTO then fits the preset to your voice.
 The **A/B** button compares the result with the original. Every knob can still be adjusted by hand,

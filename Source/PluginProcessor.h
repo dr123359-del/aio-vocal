@@ -75,8 +75,15 @@ private:
     juce::dsp::LinkwitzRileyFilter<float> deessSplit;
     juce::dsp::Reverb reverb;
     float limGain = 1.0f, limRelCoef = 0.001f;
-    juce::SmoothedValue<float> inGain, outGain, makeup, satDrive, dlyMix, revMix, distAmt, widthAmt, wetAmt;
+    juce::SmoothedValue<float> inGain, outGain, makeup, satDrive, dlyMix, revMix, distAmt, widthAmt, wetAmt, pitchMixAmt, wobbleAmt;
     juce::AudioBuffer<float> dblLine;
+    juce::AudioBuffer<float> psLine, wbLine;
+    float psWindow = 2000.0f, psPhase = 0.0f;
+    int psWrite = 0, wbWrite = 0;
+    float wowPhase = 0.0f, flutterPhase = 0.0f;
+    float holdCount = 0.0f, held[2] {};
+    float crackleEnv = 0.0f;
+    juce::Random rng;
     int dblWrite = 0;
     float lfoPhase = 0.0f;
 

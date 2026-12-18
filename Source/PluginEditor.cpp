@@ -125,12 +125,14 @@ AIOVocalEditor::Knob* AIOVocalEditor::addKnob (const juce::String& id, const juc
     k->att = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (proc.apvts, id, k->slider);
 
     // wyświetlanie wartości z jednostką
-    const bool isPercent = id == "sat" || id == "dlyMix" || id == "dlyFb" || id == "revMix" || id == "revSize" || id == "dist" || id == "width" || id == "lofi";
+    const bool isPercent = id == "sat" || id == "dlyMix" || id == "dlyFb" || id == "revMix" || id == "revSize" || id == "dist" || id == "width" || id == "lofi"
+                           || id == "pitchMix" || id == "crush" || id == "wobble" || id == "noise";
     const juce::String unit = proc.apvts.getParameter (id)->getLabel();
     k->slider.textFromValueFunction = [isPercent, unit] (double v) -> juce::String
     {
         if (isPercent) return juce::String (juce::roundToInt (v * 100.0)) + " %";
         if (unit == "Hz") return v >= 1000.0 ? juce::String (v / 1000.0, 2) + " kHz" : juce::String (juce::roundToInt (v)) + " Hz";
+        if (unit == "st") return (v > 0.05 ? "+" : "") + juce::String (v, 1) + " st";
         if (unit == ":1") return juce::String (v, 1) + ":1";
         if (unit == "ms") return juce::String (v, v < 10.0 ? 1 : 0) + " ms";
         return juce::String (v, 1) + " " + unit;
@@ -160,7 +162,9 @@ AIOVocalEditor::AIOVocalEditor (AIOVocalProcessor& p) : AudioProcessorEditor (&p
     sections.push_back ({ "Tone",       { addKnob ("sat", "Saturation"), addKnob ("lowShelf", "Low 150"),
                                                addKnob ("presence", "Presence"), addKnob ("air", "Air") }, {} });
     sections.push_back ({ "Character",   { addKnob ("dist", "Distortion"), addKnob ("width", "Width"),
-                                               addKnob ("lofi", "Lo-fi") }, {} });
+                                           addKnob ("pitch", "Pitch"), addKnob ("pitchMix", "Pitch Mix") }, {} });
+    sections.push_back ({ "Lo-fi",       { addKnob ("lofi", "Filter"), addKnob ("crush", "Crush"),
+                                           addKnob ("wobble", "Wobble"), addKnob ("noise", "Noise") }, {} });
     sections.push_back ({ "Space",  { addKnob ("dlyMix", "Delay"), addKnob ("dlyFb", "Feedback"),
                                                addKnob ("revMix", "Reverb"), addKnob ("revSize", "Size") }, {} });
     sections.push_back ({ "Output",     { addKnob ("ceiling", "Limiter"), addKnob ("outGain", "Gain") }, {} });
@@ -204,7 +208,7 @@ AIOVocalEditor::AIOVocalEditor (AIOVocalProcessor& p) : AudioProcessorEditor (&p
     addAndMakeVisible (progress);
     progress.setVisible (false);
 
-    setSize (1120, 660);
+    setSize (1280, 680);
     startTimerHz (30);
 }
 
@@ -378,11 +382,11 @@ void AIOVocalEditor::resized()
         }
     };
 
-    layoutRow (row1, { &sections[0], &sections[1], &sections[2], &sections[3] });
+    layoutRow (row1, { &sections[0], &sections[1], &sections[2], &sections[3], &sections[8] });
     layoutRow (row2, { &sections[4], &sections[5], &sections[6], &sections[7] });
 
     // wybór nuty delaya w sekcji PRZESTRZEŃ (pod tytułem, po prawej)
-    auto sp = sections[6].area;
+    auto sp = sections[7].area;
     divBox.setBounds (sp.getRight() - 128, sp.getY() + 3, 106, 21);
     divLabel.setBounds (sp.getRight() - 210, sp.getY() + 3, 80, 21);
 }

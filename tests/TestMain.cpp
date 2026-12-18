@@ -10,6 +10,35 @@ int main (int argc, char** argv)
     AIOVocalProcessor p;
     p.setPlayConfigDetails (2, 2, sr, bs);
     p.prepareToPlay (sr, bs);
+
+    if (argc > 1 && juce::String (argv[1]) == "pitch")   // test pitch shiftera: 300 Hz -> ?
+    {
+        auto set = [&] (const char* id, float v) { auto* q = p.apvts.getParameter (id); q->setValueNotifyingHost (q->convertTo0to1 (v)); };
+        for (float semi : { 12.0f, 4.0f, -12.0f })
+        {
+            for (auto* id : { "sat", "dist", "width", "lofi", "crush", "wobble", "noise", "dlyMix", "revMix", "presence", "air" }) set (id, 0.0f);
+            set ("compRatio", 1.0f); set ("hpf", 20.0f); set ("deessRange", 0.0f);
+            set ("pitch", semi); set ("pitchMix", 1.0f);
+            p.prepareToPlay (sr, bs);
+            juce::AudioBuffer<float> b (2, bs); juce::MidiBuffer m; int64_t t = 0; std::vector<float> out;
+            for (int k = 0; k < 200; ++k)
+            {
+                for (int i = 0; i < bs; ++i, ++t) { const float v = 0.2f * (float) std::sin (2 * juce::MathConstants<double>::pi * 300.0 * (double) t / sr); b.setSample (0, i, v); b.setSample (1, i, v); }
+                p.processBlock (b, m);
+                if (k > 20) for (int i = 0; i < bs; ++i) out.push_back (b.getSample (0, i));
+            }
+            // częstotliwość dominująca przez DFT w zakresie 50-2000 Hz
+            double best = 0, bestF = 0; const int N = 32768;
+            for (double f = 50; f < 2000; f += 1.0)
+            {
+                double re = 0, im = 0;
+                for (int i = 0; i < N; ++i) { const double ph = 2 * juce::MathConstants<double>::pi * f * i / sr; re += out[(size_t) i] * std::cos (ph); im += out[(size_t) i] * std::sin (ph); }
+                if (re * re + im * im > best) { best = re * re + im * im; bestF = f; }
+            }
+            std::cout << "pitch " << semi << " st: 300 Hz -> " << bestF << " Hz (oczekiwane " << 300.0 * std::pow (2.0, semi / 12.0) << ")\n";
+        }
+        return 0;
+    }
     if (argc > 1) p.apvts.getParameter ("style")->setValueNotifyingHost (p.apvts.getParameter ("style")->convertTo0to1 ((float) juce::String (argv[1]).getIntValue()));
 
     std::mt19937 rng (1); std::normal_distribution<float> nd;
